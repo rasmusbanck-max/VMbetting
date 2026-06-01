@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VM-poolen</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --dark: #020617;
+      --dark-soft: #111827;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --success: #16a34a;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --warning-text: #92400e;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+    }
+
+    .login-page {
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #1d4ed8 0, #020617 42%, #020617 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 26px;
+      padding: 28px;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 34px;
+      margin-bottom: 8px;
+      letter-spacing: -0.03em;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .login-card p {
+      color: #cbd5e1;
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 650;
+    }
+
+    .login-card label {
+      color: #cbd5e1;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 13px 14px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .login-card input {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .input-row {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 750;
+      background: var(--dark);
+      color: white;
+      transition: transform .08s ease, opacity .15s ease, background .15s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button.secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .button.ghost {
+      background: transparent;
+      color: inherit;
+      border: 1px solid var(--border);
+    }
+
+    .button.danger {
+      background: #dc2626;
+    }
+
+    .button.full {
+      width: 100%;
+      padding: 15px 16px;
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+      transform: none;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--dark);
+      color: white;
+      padding: 14px 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, .18);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .12);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex: 0 0 auto;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 820px) {
+      .tabs {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .tab-button {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+      border-radius: 16px;
+      padding: 13px 10px;
+      font-weight: 750;
+    }
+
+    .tab-button.active {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-2 {
+      grid-template-columns: 1fr;
+    }
+
+    .grid-3 {
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 850px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-title {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 650;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    .stat-detail {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .list-item {
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 13px;
+    }
+
+    .leader-row {
+      display: grid;
+      grid-template-columns: 40px 1fr 70px;
+      gap: 10px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 9px;
+    }
+
+    .leader-rank {
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .leader-name {
+      font-weight: 800;
+    }
+
+    .leader-meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .leader-score {
+      text-align: right;
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .match-card, .player-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: white;
+      margin-bottom: 12px;
+    }
+
+    .match-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .match-title {
+      font-weight: 850;
+      font-size: 17px;
+      margin-bottom: 12px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .choice-button {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px;
+      font-weight: 900;
+    }
+
+    .choice-button.selected {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .flex-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .wrap {
+      flex-wrap: wrap;
+    }
+
+    .draft-order {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .draft-pill {
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: white;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .draft-pill.current {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+
+    .draft-pill.done {
+      color: #94a3b8;
+      text-decoration: line-through;
+      background: #f8fafc;
+    }
+
+    .player-card {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .player-card.mine {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+
+    .player-card.taken {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .player-name {
+      font-weight: 850;
+      font-size: 16px;
+    }
+
+    .player-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    .player-card.mine .player-meta {
+      color: #cbd5e1;
+    }
+
+    .player-owner {
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .notice {
+      border: 1px solid var(--warning-border);
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--text);
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .locked {
+      opacity: .55;
+      pointer-events: none;
+    }
+
+    .admin-result-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    @media (min-width: 760px) {
+      .admin-result-grid {
+        grid-template-columns: 1fr 130px 130px 130px;
+        align-items: end;
+      }
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="loginPage" class="login-page">
+    <section class="login-card">
+      <div class="logo">🏆</div>
+      <h1>VM-poolen</h1>
+      <p>En enkel demo för kompisgänget. Logga in med användarnamn och PIN. Allt sparas lokalt i webbläsaren.</p>
+
+      <div class="input-row">
+        <div>
+          <label for="loginUsername">Användarnamn</label>
+          <input id="loginUsername" value="Rasmus" autocomplete="username" />
+        </div>
+        <div>
+          <label for="loginPin">PIN</label>
+          <input id="loginPin" value="1234" type="password" autocomplete="current-password" />
+        </div>
+      </div>
+
+      <button class="button full" onclick="login()">Logga in / skapa konto</button>
+      <p class="small" style="margin-top: 14px;">I riktig version kopplas detta till Firebase. Här är det bara för att visa funktionerna.</p>
+    </section>
+  </div>
+
+  <div id="appPage" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon">🏆</div>
+          <div>
+            <div class="brand-title">VM-poolen</div>
+            <div id="loggedInText" class="brand-subtitle">Inloggad</div>
+          </div>
+        </div>
+        <button class="button secondary" onclick="logout()">Logga ut</button>
+      </div>
+    </header>
+
+    <main>
+      <nav class="tabs">
+        <button class="tab-button active" data-tab="overview" onclick="switchTab('overview')">Översikt</button>
+        <button class="tab-button" data-tab="league" onclick="switchTab('league')">Liga</button>
+        <button class="tab-button" data-tab="tips" onclick="switchTab('tips')">Tips</button>
+        <button class="tab-button" data-tab="draft" onclick="switchTab('draft')">Draft</button>
+        <button class="tab-button" data-tab="chat" onclick="switchTab('chat')">Snack</button>
+        <button class="tab-button" data-tab="admin" onclick="switchTab('admin')">Admin</button>
+      </nav>
+
+      <section id="overview" class="page active">
+        <div class="grid grid-3">
+          <div class="card">
+            <div class="stat-title">Din totalpoäng</div>
+            <div id="myTotalPoints" class="stat-value">0</div>
+            <div class="stat-detail">Tips + draft</div>
+          </div>
+          <div class="card">
+            <div class="stat-title">Liga</div>
+            <div id="leagueCodeStat" class="stat-value">VM2026</div>
+            <div class="stat-detail">Kompisarnas pool</div>
+          </div>
+          <div class="card">
+            <div class="stat-title">Draft</div>
+            <div id="draftProgressStat" class="stat-value">0/0</div>
+            <div id="draftTurnStat" class="stat-detail">Inte startad</div>
+          </div>
+
+          <div class="card span-2">
+            <h2>Senaste aktivitet</h2>
+            <div id="activityList" class="list"></div>
+          </div>
+
+          <div class="card">
+            <h2>Leaderboard</h2>
+            <div id="overviewLeaderboard"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="league" class="page">
+        <div class="grid grid-2">
+          <div class="card">
+            <h2>Gå med i liga</h2>
+            <p>Alla skriver in samma ligakod. I demon spelar det ingen roll, men det visar hur flödet kan se ut.</p>
+            <div class="flex-row">
+              <input id="leagueCodeInput" value="VM2026" />
+              <button class="button" onclick="joinLeague()">Gå med</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Deltagare</h2>
+            <div id="membersList" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tips" class="page">
+        <div class="grid grid-2">
+          <div class="card">
+            <h2>Förhandstips</h2>
+            <p class="small">Här väljer man saker inför turneringen.</p>
+            <div id="tournamentTipsLockNotice" class="small"></div>
+            <div id="tournamentTipsForm" class="form-grid"></div>
+            <button class="button" style="margin-top:14px;" onclick="saveTournamentTips()">Spara förhandstips</button>
+          </div>
+
+          <div class="card">
+            <h2>Matchtips</h2>
+            <p class="small">Ingen exakt resultatgissning. Bara 1/X/2.</p>
+            <div id="matchTipsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="draft" class="page">
+        <div class="grid grid-3">
+          <div class="card span-2">
+            <div class="flex-row wrap" style="justify-content: space-between; margin-bottom: 12px;">
+              <div>
+                <h2>Drafta spelare</h2>
+                <p class="small">Varje spelare kan bara väljas av en person. Snake draft: ordningen vänder varje runda.</p>
+              </div>
+              <span id="currentDraftOwner" class="tag">Inte startad</span>
+            </div>
+
+            <div class="list-item" style="margin-bottom: 14px;">
+              <strong>Draftordning</strong>
+              <div id="draftOrder" class="draft-order" style="margin-top: 10px;"></div>
+            </div>
+
+            <div id="draftNotice"></div>
+            <div id="playersList"></div>
+          </div>
+
+          <div class="card">
+            <h2>Ditt draftlag</h2>
+            <div id="myDraftTeam" class="list"></div>
+
+            <div style="height: 14px;"></div>
+
+            <h3>Alla lag</h3>
+            <div id="allDraftTeams" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="chat" class="page">
+        <div class="grid grid-2">
+          <div class="card">
+            <h2>Snack</h2>
+            <p class="small">En enkel kommentarsruta för att visa idén. I riktig version sparas detta gemensamt.</p>
+            <textarea id="chatInput" placeholder="Skriv något lagom drygt..."></textarea>
+            <button class="button" style="margin-top: 10px;" onclick="postChat()">Skicka</button>
+          </div>
+
+          <div class="card">
+            <h2>Kommentarer</h2>
+            <div id="chatList" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="admin" class="page">
+        <div class="grid grid-2">
+          <div class="card">
+            <h2>Admin</h2>
+            <p>Här visas funktioner som bara du/admin ska kunna använda senare.</p>
+
+            <div class="list">
+              <button class="button" onclick="toggleTournamentLock()">Lås / lås upp förhandstips</button>
+              <button class="button secondary" onclick="startDraft()">Starta / nollställ draft</button>
+              <button class="button secondary" onclick="scoreDemo()">Räkna demo-poäng</button>
+              <button class="button danger" onclick="resetDemo()">Nollställ allt</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Lägg in resultat</h2>
+            <p class="small">Välj rätt tecken. Då kan matchtips räknas.</p>
+            <div id="adminResults"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer-note">
+        Demo: allt ligger i en enda HTML-fil. Lokal sparning sker med localStorage.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const teams = ["Argentina", "Brasilien", "Frankrike", "England", "Spanien", "Tyskland", "Portugal", "Nederländerna", "Japan"];
+    const players = [
+      { id: "p1", name: "Kylian Mbappé", nation: "Frankrike", pos: "ANF", tier: "Stjärna" },
+      { id: "p2", name: "Vinícius Júnior", nation: "Brasilien", pos: "ANF", tier: "Stjärna" },
+      { id: "p3", name: "Jude Bellingham", nation: "England", pos: "MIT", tier: "Stjärna" },
+      { id: "p4", name: "Pedri", nation: "Spanien", pos: "MIT", tier: "Nyckelspelare" },
+      { id: "p5", name: "Virgil van Dijk", nation: "Nederländerna", pos: "FÖR", tier: "Nyckelspelare" },
+      { id: "p6", name: "Marquinhos", nation: "Brasilien", pos: "FÖR", tier: "Nyckelspelare" },
+      { id: "p7", name: "Emiliano Martínez", nation: "Argentina", pos: "MV", tier: "Startspelare" },
+      { id: "p8", name: "Diogo Costa", nation: "Portugal", pos: "MV", tier: "Startspelare" },
+      { id: "p9", name: "Bukayo Saka", nation: "England", pos: "ANF", tier: "Nyckelspelare" },
+      { id: "p10", name: "Jamal Musiala", nation: "Tyskland", pos: "MIT", tier: "Stjärna" },
+      { id: "p11", name: "Rodri", nation: "Spanien", pos: "MIT", tier: "Nyckelspelare" },
+      { id: "p12", name: "Cristiano Ronaldo", nation: "Portugal", pos: "ANF", tier: "Joker" },
+      { id: "p13", name: "Lamine Yamal", nation: "Spanien", pos: "ANF", tier: "Joker" },
+      { id: "p14", name: "Harry Kane", nation: "England", pos: "ANF", tier: "Stjärna" }
+    ];
+
+    const matches = [
+      { id: "m1", date: "11 juni", home: "Argentina", away: "Spanien", kickoff: "21:00" },
+      { id: "m2", date: "12 juni", home: "Frankrike", away: "Japan", kickoff: "18:00" },
+      { id: "m3", date: "12 juni", home: "Brasilien", away: "England", kickoff: "21:00" },
+      { id: "m4", date: "13 juni", home: "Tyskland", away: "Portugal", kickoff: "20:00" },
+      { id: "m5", date: "14 juni", home: "Nederländerna", away: "Argentina", kickoff: "19:00" }
+    ];
+
+    const defaultState = {
+      currentUser: null,
+      leagueCode: "VM2026",
+      members: ["Rasmus", "Johan", "Lisa", "Erik"],
+      tournamentLocked: false,
+      tournamentTips: {},
+      matchTips: {},
+      matchResults: {},
+      draftStarted: false,
+      draftPickIndex: 0,
+      draftOwners: ["Rasmus", "Johan", "Lisa", "Erik"],
+      draftPicks: {},
+      activity: [
+        "Johan tippade Brasilien mot England",
+        "Lisa säger att Frankrike vinner allt",
+        "Erik tror orimligt mycket på Tyskland"
+      ],
+      chat: [
+        { user: "Johan", text: "Brasilien kommer vinna enkelt." },
+        { user: "Lisa", text: "England åker ut i kvarten, som vanligt." }
+      ],
+      points: {
+        Rasmus: { tips: 8, draft: 12 },
+        Johan: { tips: 9, draft: 10 },
+        Lisa: { tips: 6, draft: 14 },
+        Erik: { tips: 5, draft: 9 }
+      }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      const saved = localStorage.getItem("vmPoolDemoState");
+      if (!saved) return structuredClone(defaultState);
+      try {
+        return { ...structuredClone(defaultState), ...JSON.parse(saved) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem("vmPoolDemoState", JSON.stringify(state));
+    }
+
+    function addActivity(text) {
+      state.activity.unshift(text);
+      state.activity = state.activity.slice(0, 8);
+      saveState();
+    }
+
+    function login() {
+      const username = document.getElementById("loginUsername").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+
+      if (!username || !pin) {
+        alert("Skriv både användarnamn och PIN.");
+        return;
+      }
+
+      state.currentUser = username;
+
+      if (!state.members.includes(username)) {
+        state.members.push(username);
+        state.points[username] = { tips: 0, draft: 0 };
+        addActivity(username + " gick med i poolen");
+      }
+
+      saveState();
+      render();
+    }
+
+    function logout() {
+      state.currentUser = null;
+      saveState();
+      render();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-button").forEach(button => {
+        button.classList.toggle("active", button.dataset.tab === tabId);
+      });
+
+      document.querySelectorAll(".page").forEach(page => {
+        page.classList.toggle("active", page.id === tabId);
+      });
+    }
+
+    function joinLeague() {
+      const value = document.getElementById("leagueCodeInput").value.trim().toUpperCase();
+      if (!value) return;
+      state.leagueCode = value;
+      addActivity(state.currentUser + " gick med i ligan " + value);
+      saveState();
+      render();
+    }
+
+    function saveTournamentTips() {
+      if (state.tournamentLocked) {
+        alert("Förhandstipsen är låsta.");
+        return;
+      }
+
+      const user = state.currentUser;
+      state.tournamentTips[user] = {
+        winner: document.getElementById("tipWinner").value,
+        finalist1: document.getElementById("tipFinalist1").value,
+        finalist2: document.getElementById("tipFinalist2").value,
+        topScorer: document.getElementById("tipTopScorer").value
+      };
+
+      addActivity(user + " sparade sina förhandstips");
+      saveState();
+      render();
+    }
+
+    function saveMatchTip(matchId, choice) {
+      const user = state.currentUser;
+      if (!state.matchTips[user]) state.matchTips[user] = {};
+      state.matchTips[user][matchId] = choice;
+      addActivity(user + " tippade " + choice + " på en match");
+      saveState();
+      render();
+    }
+
+    function buildDraftOrder() {
+      const owners = state.draftOwners;
+      const rounds = 4;
+      let order = [];
+      for (let round = 0; round < rounds; round++) {
+        const roundOwners = round % 2 === 0 ? owners : [...owners].reverse();
+        order = order.concat(roundOwners);
+      }
+      return order;
+    }
+
+    function startDraft() {
+      state.draftStarted = true;
+      state.draftPickIndex = 0;
+      state.draftPicks = {};
+      addActivity("Admin startade draften");
+      saveState();
+      render();
+    }
+
+    function getCurrentDraftOwner() {
+      if (!state.draftStarted) return null;
+      const order = buildDraftOrder();
+      return order[state.draftPickIndex] || null;
+    }
+
+    function draftPlayer(playerId) {
+      const currentOwner = getCurrentDraftOwner();
+      const user = state.currentUser;
+
+      if (!state.draftStarted) {
+        alert("Draften är inte startad.");
+        return;
+      }
+
+      if (currentOwner !== user) {
+        alert("Det är " + currentOwner + "s tur att välja.");
+        return;
+      }
+
+      if (state.draftPicks[playerId]) return;
+
+      state.draftPicks[playerId] = user;
+      state.draftPickIndex += 1;
+      const player = players.find(p => p.id === playerId);
+      addActivity(user + " draftade " + player.name);
+      saveState();
+      render();
+    }
+
+    function simulateNextPick() {
+      const currentOwner = getCurrentDraftOwner();
+      if (!currentOwner || currentOwner === state.currentUser) return;
+
+      const available = players.find(player => !state.draftPicks[player.id]);
+      if (!available) return;
+
+      state.draftPicks[available.id] = currentOwner;
+      state.draftPickIndex += 1;
+      addActivity(currentOwner + " draftade " + available.name);
+      saveState();
+      render();
+    }
+
+    function postChat() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      state.chat.unshift({ user: state.currentUser, text });
+      state.chat = state.chat.slice(0, 20);
+      input.value = "";
+      addActivity(state.currentUser + " skrev i chatten");
+      saveState();
+      render();
+    }
+
+    function toggleTournamentLock() {
+      state.tournamentLocked = !state.tournamentLocked;
+      addActivity(state.tournamentLocked ? "Admin låste förhandstipsen" : "Admin låste upp förhandstipsen");
+      saveState();
+      render();
+    }
+
+    function saveMatchResult(matchId, result) {
+      state.matchResults[matchId] = result;
+      addActivity("Admin lade in resultat: " + result);
+      saveState();
+      render();
+    }
+
+    function scoreDemo() {
+      const newPoints = {};
+      state.members.forEach(member => {
+        const userTips = state.matchTips[member] || {};
+        let tipPoints = 0;
+
+        matches.forEach(match => {
+          if (state.matchResults[match.id] && userTips[match.id] === state.matchResults[match.id]) {
+            tipPoints += 1;
+          }
+        });
+
+        const draftedPlayers = players.filter(player => state.draftPicks[player.id] === member).length;
+        const existing = state.points[member] || { tips: 0, draft: 0 };
+
+        newPoints[member] = {
+          tips: tipPoints + existing.tips,
+          draft: draftedPlayers * 3
+        };
+      });
+
+      state.points = newPoints;
+      addActivity("Admin räknade demo-poäng");
+      saveState();
+      render();
+    }
+
+    function resetDemo() {
+      if (!confirm("Nollställa hela demon?")) return;
+      localStorage.removeItem("vmPoolDemoState");
+      state = structuredClone(defaultState);
+      render();
+    }
+
+    function getLeaderboard() {
+      return state.members.map(member => {
+        const pts = state.points[member] || { tips: 0, draft: 0 };
+        return {
+          name: member,
+          tips: pts.tips || 0,
+          draft: pts.draft || 0,
+          total: (pts.tips || 0) + (pts.draft || 0)
+        };
+      }).sort((a, b) => b.total - a.total);
+    }
+
+    function renderLeaderboard(containerId) {
+      const container = document.getElementById(containerId);
+      const rows = getLeaderboard();
+
+      container.innerHTML = rows.map((row, index) => `
+        <div class="leader-row">
+          <div class="leader-rank">${index + 1}</div>
+          <div>
+            <div class="leader-name">${escapeHtml(row.name)}</div>
+            <div class="leader-meta">Tips ${row.tips} · Draft ${row.draft}</div>
+          </div>
+          <div class="leader-score">${row.total}p</div>
+        </div>
+      `).join("");
+    }
+
+    function renderTournamentTips() {
+      const userTips = state.tournamentTips[state.currentUser] || {
+        winner: "Frankrike",
+        finalist1: "Frankrike",
+        finalist2: "Brasilien",
+        topScorer: "Kylian Mbappé"
+      };
+
+      document.getElementById("tournamentTipsLockNotice").innerHTML = state.tournamentLocked
+        ? `<div class="list-item" style="margin-bottom:12px;">Förhandstipsen är låsta.</div>`
+        : "";
+
+      const lockedClass = state.tournamentLocked ? "locked" : "";
+      document.getElementById("tournamentTipsForm").className = "form-grid " + lockedClass;
+
+      document.getElementById("tournamentTipsForm").innerHTML = `
+        ${selectHtml("tipWinner", "VM-vinnare", teams, userTips.winner)}
+        ${selectHtml("tipFinalist1", "Finalist 1", teams, userTips.finalist1)}
+        ${selectHtml("tipFinalist2", "Finalist 2", teams, userTips.finalist2)}
+        ${selectHtml("tipTopScorer", "Skytteligavinnare", players.map(p => p.name), userTips.topScorer)}
+      `;
+    }
+
+    function selectHtml(id, label, options, selected) {
+      return `
+        <div>
+          <label for="${id}">${label}</label>
+          <select id="${id}">
+            ${options.map(option => `<option ${option === selected ? "selected" : ""}>${escapeHtml(option)}</option>`).join("")}
+          </select>
+        </div>
+      `;
+    }
+
+    function renderMatchTips() {
+      const userTips = state.matchTips[state.currentUser] || {};
+      const container = document.getElementById("matchTipsList");
+
+      container.innerHTML = matches.map(match => {
+        const selected = userTips[match.id];
+        const result = state.matchResults[match.id];
+        return `
+          <div class="match-card">
+            <div class="match-meta">
+              <span>${match.date}</span>
+              <span>${match.kickoff}</span>
+            </div>
+            <div class="match-title">${match.home} – ${match.away}</div>
+            <div class="choice-grid">
+              ${["1", "X", "2"].map(choice => `
+                <button class="choice-button ${selected === choice ? "selected" : ""}" onclick="saveMatchTip('${match.id}', '${choice}')">${choice}</button>
+              `).join("")}
+            </div>
+            <div class="small" style="margin-top:9px;">
+              ${result ? "Resultat inlagt: " + result : "Resultat ej inlagt"}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDraft() {
+      const order = buildDraftOrder();
+      const currentOwner = getCurrentDraftOwner();
+      const currentUser = state.currentUser;
+
+      document.getElementById("currentDraftOwner").textContent = currentOwner
+        ? currentOwner + "s tur"
+        : state.draftStarted ? "Draften är klar" : "Draften är inte startad";
+
+      document.getElementById("draftOrder").innerHTML = order.map((owner, index) => {
+        const className = index === state.draftPickIndex ? "current" : index < state.draftPickIndex ? "done" : "";
+        return `<span class="draft-pill ${className}">${index + 1}. ${escapeHtml(owner)}</span>`;
+      }).join("");
+
+      const notice = document.getElementById("draftNotice");
+      if (!state.draftStarted) {
+        notice.innerHTML = `<div class="notice"><span>Draften är inte startad. Gå till admin och klicka på Starta draft.</span></div>`;
+      } else if (currentOwner && currentOwner !== currentUser) {
+        notice.innerHTML = `
+          <div class="notice">
+            <span>Det är ${escapeHtml(currentOwner)}s tur. I riktig version väntar man på personens val.</span>
+            <button class="button secondary" onclick="simulateNextPick()">Simulera val</button>
+          </div>
+        `;
+      } else {
+        notice.innerHTML = "";
+      }
+
+      document.getElementById("playersList").innerHTML = players.map(player => {
+        const owner = state.draftPicks[player.id];
+        const isMine = owner === currentUser;
+        const canPick = state.draftStarted && currentOwner === currentUser && !owner;
+
+        let className = "player-card";
+        if (isMine) className += " mine";
+        else if (owner) className += " taken";
+
+        const rightText = owner ? owner : canPick ? "Välj" : "Ledig";
+
+        return `
+          <button class="${className}" onclick="draftPlayer('${player.id}')" ${canPick ? "" : "disabled"}>
+            <div>
+              <div class="player-name">${escapeHtml(player.name)}</div>
+              <div class="player-meta">${escapeHtml(player.nation)} · ${player.pos} · ${escapeHtml(player.tier)}</div>
+            </div>
+            <div class="player-owner">${escapeHtml(rightText)}</div>
+          </button>
+        `;
+      }).join("");
+
+      const myPlayers = players.filter(player => state.draftPicks[player.id] === currentUser);
+      document.getElementById("myDraftTeam").innerHTML = myPlayers.length
+        ? myPlayers.map(player => `<div class="list-item"><strong>${player.pos}</strong> · ${escapeHtml(player.name)}<br><span class="small">${escapeHtml(player.nation)}</span></div>`).join("")
+        : `<div class="list-item small">Du har inte draftat någon spelare än.</div>`;
+
+      document.getElementById("allDraftTeams").innerHTML = state.members.map(member => {
+        const count = players.filter(player => state.draftPicks[player.id] === member).length;
+        return `<div class="list-item"><strong>${escapeHtml(member)}</strong><br><span class="small">${count} spelare</span></div>`;
+      }).join("");
+    }
+
+    function renderAdmin() {
+      const container = document.getElementById("adminResults");
+
+      container.innerHTML = matches.map(match => {
+        const selected = state.matchResults[match.id] || "";
+        return `
+          <div class="match-card">
+            <div class="match-title">${match.home} – ${match.away}</div>
+            <div class="choice-grid">
+              ${["1", "X", "2"].map(choice => `
+                <button class="choice-button ${selected === choice ? "selected" : ""}" onclick="saveMatchResult('${match.id}', '${choice}')">${choice}</button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderChat() {
+      document.getElementById("chatList").innerHTML = state.chat.map(item => `
+        <div class="list-item">
+          <strong>${escapeHtml(item.user)}</strong><br>
+          ${escapeHtml(item.text)}
+        </div>
+      `).join("");
+    }
+
+    function renderActivity() {
+      document.getElementById("activityList").innerHTML = state.activity.map(item => `
+        <div class="list-item">${escapeHtml(item)}</div>
+      `).join("");
+    }
+
+    function renderMembers() {
+      document.getElementById("membersList").innerHTML = state.members.map(member => `
+        <div class="list-item"><strong>${escapeHtml(member)}</strong></div>
+      `).join("");
+    }
+
+    function renderStats() {
+      const leaderboard = getLeaderboard();
+      const me = leaderboard.find(row => row.name === state.currentUser) || { total: 0 };
+      const order = buildDraftOrder();
+      const currentOwner = getCurrentDraftOwner();
+
+      document.getElementById("myTotalPoints").textContent = me.total;
+      document.getElementById("leagueCodeStat").textContent = state.leagueCode;
+      document.getElementById("leagueCodeInput").value = state.leagueCode;
+      document.getElementById("draftProgressStat").textContent = `${Object.keys(state.draftPicks).length}/${order.length}`;
+      document.getElementById("draftTurnStat").textContent = currentOwner ? `Nu väljer ${currentOwner}` : state.draftStarted ? "Draften är klar" : "Inte startad";
+    }
+
+    function render() {
+      const loggedIn = !!state.currentUser;
+
+      document.getElementById("loginPage").classList.toggle("hidden", loggedIn);
+      document.getElementById("appPage").classList.toggle("hidden", !loggedIn);
+
+      if (!loggedIn) return;
+
+      document.getElementById("loggedInText").textContent = "Inloggad som " + state.currentUser;
+
+      renderStats();
+      renderActivity();
+      renderMembers();
+      renderLeaderboard("overviewLeaderboard");
+      renderTournamentTips();
+      renderMatchTips();
+      renderDraft();
+      renderChat();
+      renderAdmin();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    render();
+  </script>
+</body>
+</html>
