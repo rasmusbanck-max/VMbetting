@@ -1,1263 +1,415 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Ja, draft passar mycket bättre för ett kompisgäng: varje spelare kan bara ägas av en person, vilket skapar mer rivalitet än vanlig budget-fantasy. Jag bygger om fantasyfliken i prototypen till en enkel draftvy.
+
+Vm Betting Pool Prototyp
+· typescript
+import React, { useMemo, useState } from "react";
+import { Trophy, Users, Calendar, Shield, Shirt, Lock, LogOut, Plus, CheckCircle2, Clock, UserCheck } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+const teams = ["Argentina", "Brasilien", "Frankrike", "England", "Spanien", "Tyskland", "Portugal", "Nederländerna"];
+
+const initialMatches = [
+  { id: "m1", date: "11 juni", home: "Argentina", away: "Spanien", kickoff: "21:00" },
+  { id: "m2", date: "12 juni", home: "Frankrike", away: "Japan", kickoff: "18:00" },
+  { id: "m3", date: "12 juni", home: "Brasilien", away: "England", kickoff: "21:00" },
+  { id: "m4", date: "13 juni", home: "Tyskland", away: "Portugal", kickoff: "20:00" },
+];
+
+const players = [
+  { id: "p1", name: "Kylian Mbappé", nation: "Frankrike", pos: "ANF", tier: "Stjärna" },
+  { id: "p2", name: "Vinícius Júnior", nation: "Brasilien", pos: "ANF", tier: "Stjärna" },
+  { id: "p3", name: "Jude Bellingham", nation: "England", pos: "MIT", tier: "Stjärna" },
+  { id: "p4", name: "Pedri", nation: "Spanien", pos: "MIT", tier: "Nyckelspelare" },
+  { id: "p5", name: "Virgil van Dijk", nation: "Nederländerna", pos: "FÖR", tier: "Nyckelspelare" },
+  { id: "p6", name: "Marquinhos", nation: "Brasilien", pos: "FÖR", tier: "Nyckelspelare" },
+  { id: "p7", name: "Emiliano Martínez", nation: "Argentina", pos: "MV", tier: "Startspelare" },
+  { id: "p8", name: "Diogo Costa", nation: "Portugal", pos: "MV", tier: "Startspelare" },
+  { id: "p9", name: "Bukayo Saka", nation: "England", pos: "ANF", tier: "Nyckelspelare" },
+  { id: "p10", name: "Jamal Musiala", nation: "Tyskland", pos: "MIT", tier: "Stjärna" },
+  { id: "p11", name: "Rodri", nation: "Spanien", pos: "MIT", tier: "Nyckelspelare" },
+  { id: "p12", name: "Cristiano Ronaldo", nation: "Portugal", pos: "ANF", tier: "Joker" },
+];
+
+const draftOwners = ["Rasmus", "Johan", "Lisa", "Erik"];
+const snakeDraftOrder = ["Rasmus", "Johan", "Lisa", "Erik", "Erik", "Lisa", "Johan", "Rasmus", "Rasmus", "Johan", "Lisa", "Erik"];
+
+function classNames(...items) {
+  return items.filter(Boolean).join(" ");
+}
+
+Tänkte i 1m 9s
+Jag har byggt om fantasyfliken till Draft.
+
+Nu finns:
+
+snake draft-ordning
+
+varje spelare kan bara ägas av en person
+
+markering för vems tur det är
+
+lista över valda/lediga spelare
+
+ditt draftlag
+
+enkel simulering när det är någon annans tur
+
+Det här känns mycket mer rätt för kompisformatet. Nästa sak jag hade bestämt är om draften ska vara live samtidigt eller om man får välja när man loggar in och appen bara väntar på nästa person.
+
+
+Jag gör den som en riktig liten frontend-app nu, inte bara en canvas-demo: komplett klickflöde, mockdata, lokal sparning i webbläsaren och filer som går att lägga direkt i ett GitHub-repo. Firebase/databas lämnar jag medvetet utanför så feedbacken kan handla om känsla och funktion.
+
+Tänkte i 2m 45s
+Klart. Jag har byggt en mer komplett frontend-demo som du kan lägga upp på GitHub och visa för kompisarna.
+
+Här är zippen: 
+
+Den innehåller:
+
+package.json
+
+index.html
+
+src/App.jsx
+
+src/styles.css
+
+src/main.jsx
+
+README.md
+
+.gitignore
+
+Funktioner i demon:
+
+inloggning med användarnamn + PIN
+
+liga med ligakod
+
+deltagarlista
+
+förhandstips
+
+matchtips 1/X/2
+
+snake draft
+
+varje spelare kan bara ägas av en person
+
+leaderboard
+
+snack/kommentarer
+
+aktivitetshändelser
+
+adminvy
+
+skriva in resultat
+
+låsa tips
+
+nollställa demo
+
+lokal sparning i webbläsaren via localStorage
+
+Kör lokalt:
+
+npm install
+npm run dev
+Bygg för publicering:
+
+npm run build
+Det är fortfarande bara en feedback-demo. Ingen riktig databas eller säker inloggning är kopplad ännu, men känslan och flödet finns där.
+
+
+Vm Betting Pool Prototyp
+Jag tänker bara en HTML kod bara för att visa funktionerna
+
+Jag gör om den till en helt fristående index.html: all CSS och JavaScript i samma fil, ingen React, ingen npm, inget bygge. Den ska bara kunna öppnas i webbläsaren eller läggas direkt på GitHub Pages.
+
+Tänkte i 9s
+Exakt, då räcker det med en enda fil.
+
+Här är en fristående HTML-demo: 
+
+Den innehåller allt i samma fil:
+
+HTML
+
+CSS
+
+JavaScript
+
+inloggning med användarnamn + PIN
+
+liga
+
+förhandstips
+
+matchtips
+
+draftsystem
+
+leaderboard
+
+snack
+
+adminvy
+
+lokal sparning i webbläsaren
+
+Du kan lägga den direkt i ett GitHub-repo som index.html och slå på GitHub Pages. Den kräver ingen Firebase, npm eller React. 
+
+
+
+
+Vm Betting Pool Prototyp
+bygg klart allt nu gällande att välja lag osv genom turneringen. Sen när man väljer så borde automatiskt slutspelsträdet formas så man bara kan klicka där också. Så det inte står "vinnare mellan G32 - F16" eller vad det kan stå. 
+
+Jag bygger om HTML-filen så att den får ett riktigt turneringsflöde: välj gruppordning, då fylls åttondelarna automatiskt med lag, och när du klickar vinnare flyttas de vidare hela vägen till final. Jag använder ett tydligt 32-lags demoformat så det blir lätt att visa och ge feedback på själva funktionen.
+
+Tänkte i 14s
+Jag byggde en ny komplett HTML-demo med turneringsflödet du beskrev.
+
+Här är filen: 
+
+Det nya som finns nu:
+
+Turneringsflik
+
+välj gruppordning för alla grupper
+
+flytta lag upp/ner i grupperna
+
+topp 2 går automatiskt vidare
+
+kvalificerade lag visas separat
+
+Automatiskt slutspelsträd
+
+åttondelarna fylls direkt med riktiga lag utifrån gruppvalen
+
+när du klickar vinnare i åttondel går laget vidare till kvartsfinal
+
+när du klickar vinnare i kvartsfinal går laget vidare till semifinal
+
+när du klickar vinnare i semifinal går laget vidare till final
+
+när du klickar vinnare i final visas VM-vinnaren
+
+inga konstiga “vinnare G32–F16”-platshållare i själva trädet
+
+Smart återställning
+
+ändrar du gruppordning rensas ogiltiga senare val
+
+du kan återställa dina turneringsval
+
+du kan slumpa gruppordningen för att testa snabbt
+
+Resten finns kvar
+
+användarnamn + PIN
+
+liga
+
+matchtips
+
+draft
+
+snack
+
+leaderboard
+
+adminvy
+
+lokal sparning i webbläsaren
+
+Jag använde ett tydligt 32-lags demoformat med 8 grupper, eftersom det gör slutspelsträdet rent och enkelt att visa för kompisarna. När du vill gå vidare till riktig VM 2026-struktur kan vi byta ut grupp- och slutspelslogiken. 
+
 <!DOCTYPE html>
 <html lang="sv">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VM-poolen</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VM-poolen – komplett demo</title>
   <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --dark: #020617;
-      --dark-soft: #111827;
-      --border: #e2e8f0;
-      --accent: #2563eb;
-      --success: #16a34a;
-      --warning-bg: #fffbeb;
-      --warning-border: #fde68a;
-      --warning-text: #92400e;
-      --radius: 18px;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    button, input, select, textarea {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .app-shell {
-      min-height: 100vh;
-    }
-
-    .login-page {
-      min-height: 100vh;
-      background: radial-gradient(circle at top left, #1d4ed8 0, #020617 42%, #020617 100%);
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 440px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      border-radius: 26px;
-      padding: 28px;
-      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
-      backdrop-filter: blur(10px);
-    }
-
-    .logo {
-      width: 54px;
-      height: 54px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.14);
-      display: grid;
-      place-items: center;
-      font-size: 28px;
-      margin-bottom: 18px;
-    }
-
-    h1, h2, h3 {
-      margin-top: 0;
-    }
-
-    h1 {
-      font-size: 34px;
-      margin-bottom: 8px;
-      letter-spacing: -0.03em;
-    }
-
-    h2 {
-      font-size: 22px;
-      margin-bottom: 10px;
-      letter-spacing: -0.02em;
-    }
-
-    h3 {
-      font-size: 17px;
-      margin-bottom: 8px;
-    }
-
-    p {
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .login-card p {
-      color: #cbd5e1;
-      margin-bottom: 22px;
-    }
-
-    label {
-      display: block;
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 650;
-    }
-
-    .login-card label {
-      color: #cbd5e1;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      background: white;
-      color: var(--text);
-      border-radius: 14px;
-      padding: 13px 14px;
-      outline: none;
-    }
-
-    textarea {
-      min-height: 96px;
-      resize: vertical;
-    }
-
-    .login-card input {
-      background: rgba(255, 255, 255, 0.1);
-      color: white;
-      border-color: rgba(255, 255, 255, 0.15);
-    }
-
-    .input-row {
-      display: grid;
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .button {
-      border: 0;
-      border-radius: 14px;
-      padding: 12px 16px;
-      font-weight: 750;
-      background: var(--dark);
-      color: white;
-      transition: transform .08s ease, opacity .15s ease, background .15s ease;
-    }
-
-    .button:hover {
-      transform: translateY(-1px);
-    }
-
-    .button.secondary {
-      background: #e2e8f0;
-      color: var(--text);
-    }
-
-    .button.ghost {
-      background: transparent;
-      color: inherit;
-      border: 1px solid var(--border);
-    }
-
-    .button.danger {
-      background: #dc2626;
-    }
-
-    .button.full {
-      width: 100%;
-      padding: 15px 16px;
-    }
-
-    .button:disabled {
-      cursor: not-allowed;
-      opacity: .45;
-      transform: none;
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--dark);
-      color: white;
-      padding: 14px 18px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, .18);
-    }
-
-    .topbar-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 15px;
-      background: rgba(255, 255, 255, .12);
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      flex: 0 0 auto;
-    }
-
-    .brand-title {
-      font-weight: 800;
-      line-height: 1.1;
-    }
-
-    .brand-subtitle {
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
-
-    main {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 18px;
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    @media (min-width: 820px) {
-      .tabs {
-        grid-template-columns: repeat(6, 1fr);
-      }
-    }
-
-    .tab-button {
-      border: 1px solid var(--border);
-      background: white;
-      color: var(--text);
-      border-radius: 16px;
-      padding: 13px 10px;
-      font-weight: 750;
-    }
-
-    .tab-button.active {
-      background: var(--dark);
-      color: white;
-      border-color: var(--dark);
-    }
-
-    .page {
-      display: none;
-    }
-
-    .page.active {
-      display: block;
-    }
-
-    .grid {
-      display: grid;
-      gap: 16px;
-    }
-
-    .grid-2 {
-      grid-template-columns: 1fr;
-    }
-
-    .grid-3 {
-      grid-template-columns: 1fr;
-    }
-
-    @media (min-width: 850px) {
-      .grid-2 {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .grid-3 {
-        grid-template-columns: repeat(3, 1fr);
-      }
-
-      .span-2 {
-        grid-column: span 2;
-      }
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .stat-title {
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 650;
-      margin-bottom: 4px;
-    }
-
-    .stat-value {
-      font-size: 32px;
-      font-weight: 900;
-      letter-spacing: -0.04em;
-    }
-
-    .stat-detail {
-      color: var(--muted);
-      font-size: 14px;
-      margin-top: 4px;
-    }
-
-    .list {
-      display: grid;
-      gap: 10px;
-    }
-
-    .list-item {
-      border-radius: 14px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      padding: 13px;
-    }
-
-    .leader-row {
-      display: grid;
-      grid-template-columns: 40px 1fr 70px;
-      gap: 10px;
-      align-items: center;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 9px;
-    }
-
-    .leader-rank {
-      font-weight: 900;
-      font-size: 18px;
-    }
-
-    .leader-name {
-      font-weight: 800;
-    }
-
-    .leader-meta {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 2px;
-    }
-
-    .leader-score {
-      text-align: right;
-      font-weight: 900;
-      font-size: 18px;
-    }
-
-    .match-card, .player-card {
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      background: white;
-      margin-bottom: 12px;
-    }
-
-    .match-meta {
-      display: flex;
-      justify-content: space-between;
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 8px;
-    }
-
-    .match-title {
-      font-weight: 850;
-      font-size: 17px;
-      margin-bottom: 12px;
-    }
-
-    .choice-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .choice-button {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      border-radius: 12px;
-      padding: 10px;
-      font-weight: 900;
-    }
-
-    .choice-button.selected {
-      background: var(--dark);
-      color: white;
-      border-color: var(--dark);
-    }
-
-    .form-grid {
-      display: grid;
-      gap: 14px;
-    }
-
-    .flex-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .wrap {
-      flex-wrap: wrap;
-    }
-
-    .draft-order {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .draft-pill {
-      padding: 9px 11px;
-      border-radius: 12px;
-      background: white;
-      border: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 750;
-    }
-
-    .draft-pill.current {
-      background: var(--dark);
-      color: white;
-      border-color: var(--dark);
-    }
-
-    .draft-pill.done {
-      color: #94a3b8;
-      text-decoration: line-through;
-      background: #f8fafc;
-    }
-
-    .player-card {
-      width: 100%;
-      text-align: left;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-    }
-
-    .player-card.mine {
-      background: var(--dark);
-      color: white;
-      border-color: var(--dark);
-    }
-
-    .player-card.taken {
-      background: #f1f5f9;
-      color: #94a3b8;
-      cursor: not-allowed;
-    }
-
-    .player-name {
-      font-weight: 850;
-      font-size: 16px;
-    }
-
-    .player-meta {
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 3px;
-    }
-
-    .player-card.mine .player-meta {
-      color: #cbd5e1;
-    }
-
-    .player-owner {
-      font-weight: 850;
-      white-space: nowrap;
-    }
-
-    .notice {
-      border: 1px solid var(--warning-border);
-      background: var(--warning-bg);
-      color: var(--warning-text);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .small {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: var(--text);
-      padding: 5px 9px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .locked {
-      opacity: .55;
-      pointer-events: none;
-    }
-
-    .admin-result-grid {
-      display: grid;
-      gap: 12px;
-    }
-
-    @media (min-width: 760px) {
-      .admin-result-grid {
-        grid-template-columns: 1fr 130px 130px 130px;
-        align-items: end;
-      }
-    }
-
-    .footer-note {
-      margin-top: 18px;
-      color: var(--muted);
-      font-size: 13px;
-      text-align: center;
-    }
+    :root{--bg:#eef2f7;--card:#fff;--text:#0f172a;--muted:#64748b;--dark:#020617;--border:#e2e8f0;--soft:#f8fafc;--blue:#2563eb;--green:#16a34a;--red:#dc2626;--amber-bg:#fffbeb;--amber-border:#fde68a;--amber-text:#92400e;--radius:18px;--shadow:0 10px 30px rgba(15,23,42,.08)}
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+    .login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;color:white;background:radial-gradient(circle at 12% 15%,rgba(37,99,235,.7) 0,transparent 32%),radial-gradient(circle at 80% 20%,rgba(22,163,74,.35) 0,transparent 28%),#020617}
+    .login-card{width:100%;max-width:460px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:28px;padding:28px;box-shadow:0 25px 80px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+    .logo{width:56px;height:56px;border-radius:19px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:30px;margin-bottom:18px}
+    h1,h2,h3{margin-top:0}h1{font-size:34px;margin-bottom:8px;letter-spacing:-.03em}h2{font-size:22px;margin-bottom:10px;letter-spacing:-.02em}h3{font-size:17px;margin-bottom:8px}p{color:var(--muted);line-height:1.5}.login-card p{color:#cbd5e1}
+    label{display:block;font-size:14px;color:var(--muted);font-weight:700;margin-bottom:6px}.login-card label{color:#cbd5e1}
+    input,select,textarea{width:100%;border:1px solid var(--border);background:white;color:var(--text);border-radius:14px;padding:12px 13px;outline:none}.login-card input{background:rgba(255,255,255,.1);color:white;border-color:rgba(255,255,255,.15)}
+    textarea{min-height:96px;resize:vertical}.field-grid{display:grid;gap:14px;margin:18px 0}
+    .button{border:0;border-radius:14px;padding:12px 16px;font-weight:800;background:var(--dark);color:white;transition:transform .08s ease,opacity .15s ease}.button:hover{transform:translateY(-1px)}.button.secondary{background:#e2e8f0;color:var(--text)}.button.ghost{background:white;color:var(--text);border:1px solid var(--border)}.button.danger{background:var(--red)}.button.full{width:100%;padding:15px 16px}.button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .topbar{position:sticky;top:0;z-index:50;background:var(--dark);color:white;padding:14px 18px;box-shadow:0 10px 25px rgba(0,0,0,.18)}.topbar-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:12px}.brand-icon{width:42px;height:42px;border-radius:15px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:22px;flex:0 0 auto}.brand-title{font-weight:900;line-height:1.1}.brand-subtitle{font-size:12px;color:#cbd5e1;margin-top:2px}
+    main{max-width:1280px;margin:0 auto;padding:18px}.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}@media(min-width:940px){.tabs{grid-template-columns:repeat(7,1fr)}}.tab-button{border:1px solid var(--border);background:white;color:var(--text);border-radius:16px;padding:13px 10px;font-weight:800}.tab-button.active{background:var(--dark);color:white;border-color:var(--dark)}.page{display:none}.page.active{display:block}
+    .grid{display:grid;gap:16px}.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}@media(min-width:850px){.grid-2{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(3,1fr)}.grid-4{grid-template-columns:repeat(4,1fr)}.span-2{grid-column:span 2}.span-3{grid-column:span 3}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}.small{font-size:13px;color:var(--muted)}.muted{color:var(--muted)}.tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:#e2e8f0;color:var(--text);padding:6px 10px;font-size:12px;font-weight:900}.tag.dark{background:var(--dark);color:white}.tag.green{background:#dcfce7;color:#166534}.tag.blue{background:#dbeafe;color:#1e40af}
+    .stat-title{color:var(--muted);font-size:14px;font-weight:750}.stat-value{font-size:32px;font-weight:950;letter-spacing:-.04em;margin-top:2px}.stat-detail{font-size:14px;color:var(--muted);margin-top:4px}.list{display:grid;gap:10px}.list-item{border-radius:14px;background:var(--soft);border:1px solid var(--border);padding:13px}
+    .leader-row{display:grid;grid-template-columns:40px 1fr 74px;gap:10px;align-items:center;background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:9px}.leader-rank{font-weight:950;font-size:18px}.leader-name{font-weight:900}.leader-meta{color:var(--muted);font-size:12px;margin-top:2px}.leader-score{text-align:right;font-weight:950;font-size:18px}
+    .flex-row{display:flex;gap:10px;align-items:center}.wrap{flex-wrap:wrap}.space-between{justify-content:space-between}.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.choice-button{border:1px solid var(--border);background:var(--soft);border-radius:12px;padding:10px;font-weight:950}.choice-button.selected{background:var(--dark);color:white;border-color:var(--dark)}
+    .match-card,.player-card{border:1px solid var(--border);border-radius:16px;padding:14px;background:white;margin-bottom:12px}.match-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px;margin-bottom:8px}.match-title{font-weight:900;font-size:17px;margin-bottom:12px}
+    .notice{border:1px solid var(--amber-border);background:var(--amber-bg);color:var(--amber-text);border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+    .group-card{background:white;border:1px solid var(--border);border-radius:18px;padding:14px}.group-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.team-row{display:grid;grid-template-columns:34px 1fr 38px 38px;gap:8px;align-items:center;border:1px solid var(--border);background:var(--soft);border-radius:13px;padding:8px;margin-bottom:8px}.team-position{width:28px;height:28px;border-radius:10px;background:white;border:1px solid var(--border);display:grid;place-items:center;font-weight:950}.team-name{font-weight:850}.move-button{width:38px;height:34px;border:1px solid var(--border);background:white;border-radius:11px;font-weight:900}
+    .qualifier-box{border:1px solid var(--border);border-radius:16px;background:var(--soft);padding:12px}.qualifier-title{font-size:13px;color:var(--muted);font-weight:800;margin-bottom:8px}.qualifier-team{font-weight:900}
+    .bracket-scroll{overflow-x:auto;padding-bottom:6px}.bracket{min-width:1100px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}.round-column{display:grid;gap:12px}.round-title{background:var(--dark);color:white;border-radius:14px;padding:10px 12px;font-weight:950;text-align:center}.ko-match{border:1px solid var(--border);background:white;border-radius:16px;padding:12px}.ko-label{color:var(--muted);font-size:12px;font-weight:800;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}.ko-team{width:100%;border:1px solid var(--border);background:var(--soft);border-radius:12px;padding:10px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:850}.ko-team.empty{color:#94a3b8;cursor:not-allowed}.ko-team.winner{background:var(--dark);color:white;border-color:var(--dark)}.ko-team .seed{font-size:11px;color:var(--muted);font-weight:800}.ko-team.winner .seed{color:#cbd5e1}
+    .champion-box{border:2px solid var(--dark);border-radius:20px;padding:18px;background:linear-gradient(180deg,#fff,#f8fafc);text-align:center}.champion-name{font-size:26px;font-weight:950;letter-spacing:-.03em;margin-top:6px}
+    .draft-order{display:flex;flex-wrap:wrap;gap:8px}.draft-pill{padding:9px 11px;border-radius:12px;background:white;border:1px solid var(--border);font-size:13px;font-weight:850}.draft-pill.current{background:var(--dark);color:white;border-color:var(--dark)}.draft-pill.done{color:#94a3b8;text-decoration:line-through;background:var(--soft)}
+    .player-card{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}.player-card.mine{background:var(--dark);color:white;border-color:var(--dark)}.player-card.taken{background:#f1f5f9;color:#94a3b8;cursor:not-allowed}.player-name{font-weight:900;font-size:16px}.player-meta{color:var(--muted);font-size:13px;margin-top:3px}.player-card.mine .player-meta{color:#cbd5e1}.player-owner{font-weight:900;white-space:nowrap}.footer-note{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
   </style>
 </head>
 <body>
   <div id="loginPage" class="login-page">
     <section class="login-card">
-      <div class="logo">🏆</div>
-      <h1>VM-poolen</h1>
-      <p>En enkel demo för kompisgänget. Logga in med användarnamn och PIN. Allt sparas lokalt i webbläsaren.</p>
-
-      <div class="input-row">
-        <div>
-          <label for="loginUsername">Användarnamn</label>
-          <input id="loginUsername" value="Rasmus" autocomplete="username" />
-        </div>
-        <div>
-          <label for="loginPin">PIN</label>
-          <input id="loginPin" value="1234" type="password" autocomplete="current-password" />
-        </div>
+      <div class="logo">🏆</div><h1>VM-poolen</h1>
+      <p>En komplett HTML-demo för kompisgänget: tips, gruppval, automatiskt slutspelsträd, draft och leaderboard.</p>
+      <div class="field-grid">
+        <div><label for="loginUsername">Användarnamn</label><input id="loginUsername" value="Rasmus" autocomplete="username"/></div>
+        <div><label for="loginPin">PIN</label><input id="loginPin" value="1234" type="password" autocomplete="current-password"/></div>
       </div>
-
       <button class="button full" onclick="login()">Logga in / skapa konto</button>
-      <p class="small" style="margin-top: 14px;">I riktig version kopplas detta till Firebase. Här är det bara för att visa funktionerna.</p>
+      <p class="small" style="margin-top:14px;">Demo: allt sparas lokalt i webbläsaren. Firebase kopplas senare.</p>
     </section>
   </div>
 
-  <div id="appPage" class="app-shell hidden">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <div class="brand-icon">🏆</div>
-          <div>
-            <div class="brand-title">VM-poolen</div>
-            <div id="loggedInText" class="brand-subtitle">Inloggad</div>
-          </div>
-        </div>
-        <button class="button secondary" onclick="logout()">Logga ut</button>
-      </div>
-    </header>
-
+  <div id="appPage" class="hidden">
+    <header class="topbar"><div class="topbar-inner"><div class="brand"><div class="brand-icon">🏆</div><div><div class="brand-title">VM-poolen</div><div id="loggedInText" class="brand-subtitle">Inloggad</div></div></div><button class="button secondary" onclick="logout()">Logga ut</button></div></header>
     <main>
       <nav class="tabs">
         <button class="tab-button active" data-tab="overview" onclick="switchTab('overview')">Översikt</button>
         <button class="tab-button" data-tab="league" onclick="switchTab('league')">Liga</button>
-        <button class="tab-button" data-tab="tips" onclick="switchTab('tips')">Tips</button>
+        <button class="tab-button" data-tab="tournament" onclick="switchTab('tournament')">Turnering</button>
+        <button class="tab-button" data-tab="matchtips" onclick="switchTab('matchtips')">Matcher</button>
         <button class="tab-button" data-tab="draft" onclick="switchTab('draft')">Draft</button>
         <button class="tab-button" data-tab="chat" onclick="switchTab('chat')">Snack</button>
         <button class="tab-button" data-tab="admin" onclick="switchTab('admin')">Admin</button>
       </nav>
 
-      <section id="overview" class="page active">
-        <div class="grid grid-3">
-          <div class="card">
-            <div class="stat-title">Din totalpoäng</div>
-            <div id="myTotalPoints" class="stat-value">0</div>
-            <div class="stat-detail">Tips + draft</div>
-          </div>
-          <div class="card">
-            <div class="stat-title">Liga</div>
-            <div id="leagueCodeStat" class="stat-value">VM2026</div>
-            <div class="stat-detail">Kompisarnas pool</div>
-          </div>
-          <div class="card">
-            <div class="stat-title">Draft</div>
-            <div id="draftProgressStat" class="stat-value">0/0</div>
-            <div id="draftTurnStat" class="stat-detail">Inte startad</div>
-          </div>
+      <section id="overview" class="page active"><div class="grid grid-3">
+        <div class="card"><div class="stat-title">Din totalpoäng</div><div id="myTotalPoints" class="stat-value">0</div><div class="stat-detail">Tips + slutspel + draft</div></div>
+        <div class="card"><div class="stat-title">Liga</div><div id="leagueCodeStat" class="stat-value">VM2026</div><div class="stat-detail">Kompisarnas pool</div></div>
+        <div class="card"><div class="stat-title">Din mästare</div><div id="championStat" class="stat-value">–</div><div class="stat-detail">Från ditt slutspelsträd</div></div>
+        <div class="card span-2"><h2>Senaste aktivitet</h2><div id="activityList" class="list"></div></div>
+        <div class="card"><h2>Leaderboard</h2><div id="overviewLeaderboard"></div></div>
+      </div></section>
 
-          <div class="card span-2">
-            <h2>Senaste aktivitet</h2>
-            <div id="activityList" class="list"></div>
-          </div>
+      <section id="league" class="page"><div class="grid grid-2">
+        <div class="card"><h2>Gå med i liga</h2><p>Alla skriver in samma ligakod. I riktiga versionen kopplas detta mot Firebase.</p><div class="flex-row"><input id="leagueCodeInput" value="VM2026"/><button class="button" onclick="joinLeague()">Gå med</button></div></div>
+        <div class="card"><h2>Deltagare</h2><div id="membersList" class="list"></div></div>
+      </div></section>
 
-          <div class="card">
-            <h2>Leaderboard</h2>
-            <div id="overviewLeaderboard"></div>
-          </div>
-        </div>
-      </section>
+      <section id="tournament" class="page"><div class="grid">
+        <div class="card"><div class="flex-row wrap space-between"><div><h2>1. Välj gruppordning</h2><p class="small">Flytta lagen upp och ner. De två översta i varje grupp går automatiskt vidare till slutspelsträdet.</p></div><div class="flex-row wrap"><button class="button secondary" onclick="randomizeGroups()">Slumpa gruppordning</button><button class="button ghost" onclick="resetMyTournament()">Återställ mina val</button></div></div><div id="groupsGrid" class="grid grid-4"></div></div>
+        <div class="card"><h2>2. Kvalificerade lag</h2><p class="small">Dessa lag skickas automatiskt in i slutspelsträdet.</p><div id="qualifiedGrid" class="grid grid-4"></div></div>
+        <div class="card"><div class="flex-row wrap space-between"><div><h2>3. Slutspelsträd</h2><p class="small">Klicka på vinnaren i varje match. Nästa runda fylls automatiskt med riktiga lagnamn.</p></div><span class="tag dark">Inga platshållare i trädet</span></div><div id="bracketLockNotice"></div><div class="bracket-scroll"><div id="bracket" class="bracket"></div></div></div>
+        <div class="card"><div id="championBox" class="champion-box"><div class="small">Din VM-vinnare</div><div id="championName" class="champion-name">Inte vald än</div></div></div>
+      </div></section>
 
-      <section id="league" class="page">
-        <div class="grid grid-2">
-          <div class="card">
-            <h2>Gå med i liga</h2>
-            <p>Alla skriver in samma ligakod. I demon spelar det ingen roll, men det visar hur flödet kan se ut.</p>
-            <div class="flex-row">
-              <input id="leagueCodeInput" value="VM2026" />
-              <button class="button" onclick="joinLeague()">Gå med</button>
-            </div>
-          </div>
+      <section id="matchtips" class="page"><div class="grid grid-2">
+        <div class="card"><h2>Förhandstips</h2><p class="small">Snabba extraval inför turneringen.</p><div id="tournamentTipsLockNotice"></div><div id="tournamentTipsForm" class="field-grid"></div><button class="button" onclick="saveTournamentTips()">Spara förhandstips</button></div>
+        <div class="card"><h2>Matchtips</h2><p class="small">Ingen exakt resultatgissning. Bara 1/X/2.</p><div id="matchTipsList"></div></div>
+      </div></section>
 
-          <div class="card">
-            <h2>Deltagare</h2>
-            <div id="membersList" class="list"></div>
-          </div>
-        </div>
-      </section>
+      <section id="draft" class="page"><div class="grid grid-3">
+        <div class="card span-2"><div class="flex-row wrap space-between" style="margin-bottom:12px;"><div><h2>Drafta spelare</h2><p class="small">Varje spelare kan bara väljas av en person. Snake draft.</p></div><span id="currentDraftOwner" class="tag dark">Inte startad</span></div><div class="list-item" style="margin-bottom:14px;"><strong>Draftordning</strong><div id="draftOrder" class="draft-order" style="margin-top:10px;"></div></div><div id="draftNotice"></div><div id="playersList"></div></div>
+        <div class="card"><h2>Ditt draftlag</h2><div id="myDraftTeam" class="list"></div><div style="height:14px;"></div><h3>Alla lag</h3><div id="allDraftTeams" class="list"></div></div>
+      </div></section>
 
-      <section id="tips" class="page">
-        <div class="grid grid-2">
-          <div class="card">
-            <h2>Förhandstips</h2>
-            <p class="small">Här väljer man saker inför turneringen.</p>
-            <div id="tournamentTipsLockNotice" class="small"></div>
-            <div id="tournamentTipsForm" class="form-grid"></div>
-            <button class="button" style="margin-top:14px;" onclick="saveTournamentTips()">Spara förhandstips</button>
-          </div>
+      <section id="chat" class="page"><div class="grid grid-2">
+        <div class="card"><h2>Snack</h2><p class="small">En enkel kommentarsruta för att visa idén.</p><textarea id="chatInput" placeholder="Skriv något lagom drygt..."></textarea><button class="button" style="margin-top:10px;" onclick="postChat()">Skicka</button></div>
+        <div class="card"><h2>Kommentarer</h2><div id="chatList" class="list"></div></div>
+      </div></section>
 
-          <div class="card">
-            <h2>Matchtips</h2>
-            <p class="small">Ingen exakt resultatgissning. Bara 1/X/2.</p>
-            <div id="matchTipsList"></div>
-          </div>
-        </div>
-      </section>
+      <section id="admin" class="page"><div class="grid grid-2">
+        <div class="card"><h2>Admin</h2><p>Här visas funktioner som bara admin ska kunna använda senare.</p><div class="list"><button class="button" onclick="toggleTournamentLock()">Lås / lås upp tips och slutspel</button><button class="button secondary" onclick="startDraft()">Starta / nollställ draft</button><button class="button secondary" onclick="scoreDemo()">Räkna demo-poäng</button><button class="button danger" onclick="resetDemo()">Nollställ allt</button></div></div>
+        <div class="card"><h2>Lägg in matchresultat</h2><p class="small">Välj rätt tecken. Då kan matchtips räknas.</p><div id="adminResults"></div></div>
+      </div></section>
 
-      <section id="draft" class="page">
-        <div class="grid grid-3">
-          <div class="card span-2">
-            <div class="flex-row wrap" style="justify-content: space-between; margin-bottom: 12px;">
-              <div>
-                <h2>Drafta spelare</h2>
-                <p class="small">Varje spelare kan bara väljas av en person. Snake draft: ordningen vänder varje runda.</p>
-              </div>
-              <span id="currentDraftOwner" class="tag">Inte startad</span>
-            </div>
-
-            <div class="list-item" style="margin-bottom: 14px;">
-              <strong>Draftordning</strong>
-              <div id="draftOrder" class="draft-order" style="margin-top: 10px;"></div>
-            </div>
-
-            <div id="draftNotice"></div>
-            <div id="playersList"></div>
-          </div>
-
-          <div class="card">
-            <h2>Ditt draftlag</h2>
-            <div id="myDraftTeam" class="list"></div>
-
-            <div style="height: 14px;"></div>
-
-            <h3>Alla lag</h3>
-            <div id="allDraftTeams" class="list"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="chat" class="page">
-        <div class="grid grid-2">
-          <div class="card">
-            <h2>Snack</h2>
-            <p class="small">En enkel kommentarsruta för att visa idén. I riktig version sparas detta gemensamt.</p>
-            <textarea id="chatInput" placeholder="Skriv något lagom drygt..."></textarea>
-            <button class="button" style="margin-top: 10px;" onclick="postChat()">Skicka</button>
-          </div>
-
-          <div class="card">
-            <h2>Kommentarer</h2>
-            <div id="chatList" class="list"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="admin" class="page">
-        <div class="grid grid-2">
-          <div class="card">
-            <h2>Admin</h2>
-            <p>Här visas funktioner som bara du/admin ska kunna använda senare.</p>
-
-            <div class="list">
-              <button class="button" onclick="toggleTournamentLock()">Lås / lås upp förhandstips</button>
-              <button class="button secondary" onclick="startDraft()">Starta / nollställ draft</button>
-              <button class="button secondary" onclick="scoreDemo()">Räkna demo-poäng</button>
-              <button class="button danger" onclick="resetDemo()">Nollställ allt</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h2>Lägg in resultat</h2>
-            <p class="small">Välj rätt tecken. Då kan matchtips räknas.</p>
-            <div id="adminResults"></div>
-          </div>
-        </div>
-      </section>
-
-      <div class="footer-note">
-        Demo: allt ligger i en enda HTML-fil. Lokal sparning sker med localStorage.
-      </div>
+      <div class="footer-note">Demo i en enda HTML-fil. Gruppordning och slutspel sparas per användare i localStorage.</div>
     </main>
   </div>
 
   <script>
-    const teams = ["Argentina", "Brasilien", "Frankrike", "England", "Spanien", "Tyskland", "Portugal", "Nederländerna", "Japan"];
-    const players = [
-      { id: "p1", name: "Kylian Mbappé", nation: "Frankrike", pos: "ANF", tier: "Stjärna" },
-      { id: "p2", name: "Vinícius Júnior", nation: "Brasilien", pos: "ANF", tier: "Stjärna" },
-      { id: "p3", name: "Jude Bellingham", nation: "England", pos: "MIT", tier: "Stjärna" },
-      { id: "p4", name: "Pedri", nation: "Spanien", pos: "MIT", tier: "Nyckelspelare" },
-      { id: "p5", name: "Virgil van Dijk", nation: "Nederländerna", pos: "FÖR", tier: "Nyckelspelare" },
-      { id: "p6", name: "Marquinhos", nation: "Brasilien", pos: "FÖR", tier: "Nyckelspelare" },
-      { id: "p7", name: "Emiliano Martínez", nation: "Argentina", pos: "MV", tier: "Startspelare" },
-      { id: "p8", name: "Diogo Costa", nation: "Portugal", pos: "MV", tier: "Startspelare" },
-      { id: "p9", name: "Bukayo Saka", nation: "England", pos: "ANF", tier: "Nyckelspelare" },
-      { id: "p10", name: "Jamal Musiala", nation: "Tyskland", pos: "MIT", tier: "Stjärna" },
-      { id: "p11", name: "Rodri", nation: "Spanien", pos: "MIT", tier: "Nyckelspelare" },
-      { id: "p12", name: "Cristiano Ronaldo", nation: "Portugal", pos: "ANF", tier: "Joker" },
-      { id: "p13", name: "Lamine Yamal", nation: "Spanien", pos: "ANF", tier: "Joker" },
-      { id: "p14", name: "Harry Kane", nation: "England", pos: "ANF", tier: "Stjärna" }
-    ];
-
-    const matches = [
-      { id: "m1", date: "11 juni", home: "Argentina", away: "Spanien", kickoff: "21:00" },
-      { id: "m2", date: "12 juni", home: "Frankrike", away: "Japan", kickoff: "18:00" },
-      { id: "m3", date: "12 juni", home: "Brasilien", away: "England", kickoff: "21:00" },
-      { id: "m4", date: "13 juni", home: "Tyskland", away: "Portugal", kickoff: "20:00" },
-      { id: "m5", date: "14 juni", home: "Nederländerna", away: "Argentina", kickoff: "19:00" }
-    ];
-
-    const defaultState = {
-      currentUser: null,
-      leagueCode: "VM2026",
-      members: ["Rasmus", "Johan", "Lisa", "Erik"],
-      tournamentLocked: false,
-      tournamentTips: {},
-      matchTips: {},
-      matchResults: {},
-      draftStarted: false,
-      draftPickIndex: 0,
-      draftOwners: ["Rasmus", "Johan", "Lisa", "Erik"],
-      draftPicks: {},
-      activity: [
-        "Johan tippade Brasilien mot England",
-        "Lisa säger att Frankrike vinner allt",
-        "Erik tror orimligt mycket på Tyskland"
-      ],
-      chat: [
-        { user: "Johan", text: "Brasilien kommer vinna enkelt." },
-        { user: "Lisa", text: "England åker ut i kvarten, som vanligt." }
-      ],
-      points: {
-        Rasmus: { tips: 8, draft: 12 },
-        Johan: { tips: 9, draft: 10 },
-        Lisa: { tips: 6, draft: 14 },
-        Erik: { tips: 5, draft: 9 }
-      }
-    };
-
-    let state = loadState();
-
-    function loadState() {
-      const saved = localStorage.getItem("vmPoolDemoState");
-      if (!saved) return structuredClone(defaultState);
-      try {
-        return { ...structuredClone(defaultState), ...JSON.parse(saved) };
-      } catch {
-        return structuredClone(defaultState);
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem("vmPoolDemoState", JSON.stringify(state));
-    }
-
-    function addActivity(text) {
-      state.activity.unshift(text);
-      state.activity = state.activity.slice(0, 8);
-      saveState();
-    }
-
-    function login() {
-      const username = document.getElementById("loginUsername").value.trim();
-      const pin = document.getElementById("loginPin").value.trim();
-
-      if (!username || !pin) {
-        alert("Skriv både användarnamn och PIN.");
-        return;
-      }
-
-      state.currentUser = username;
-
-      if (!state.members.includes(username)) {
-        state.members.push(username);
-        state.points[username] = { tips: 0, draft: 0 };
-        addActivity(username + " gick med i poolen");
-      }
-
-      saveState();
-      render();
-    }
-
-    function logout() {
-      state.currentUser = null;
-      saveState();
-      render();
-    }
-
-    function switchTab(tabId) {
-      document.querySelectorAll(".tab-button").forEach(button => {
-        button.classList.toggle("active", button.dataset.tab === tabId);
-      });
-
-      document.querySelectorAll(".page").forEach(page => {
-        page.classList.toggle("active", page.id === tabId);
-      });
-    }
-
-    function joinLeague() {
-      const value = document.getElementById("leagueCodeInput").value.trim().toUpperCase();
-      if (!value) return;
-      state.leagueCode = value;
-      addActivity(state.currentUser + " gick med i ligan " + value);
-      saveState();
-      render();
-    }
-
-    function saveTournamentTips() {
-      if (state.tournamentLocked) {
-        alert("Förhandstipsen är låsta.");
-        return;
-      }
-
-      const user = state.currentUser;
-      state.tournamentTips[user] = {
-        winner: document.getElementById("tipWinner").value,
-        finalist1: document.getElementById("tipFinalist1").value,
-        finalist2: document.getElementById("tipFinalist2").value,
-        topScorer: document.getElementById("tipTopScorer").value
-      };
-
-      addActivity(user + " sparade sina förhandstips");
-      saveState();
-      render();
-    }
-
-    function saveMatchTip(matchId, choice) {
-      const user = state.currentUser;
-      if (!state.matchTips[user]) state.matchTips[user] = {};
-      state.matchTips[user][matchId] = choice;
-      addActivity(user + " tippade " + choice + " på en match");
-      saveState();
-      render();
-    }
-
-    function buildDraftOrder() {
-      const owners = state.draftOwners;
-      const rounds = 4;
-      let order = [];
-      for (let round = 0; round < rounds; round++) {
-        const roundOwners = round % 2 === 0 ? owners : [...owners].reverse();
-        order = order.concat(roundOwners);
-      }
-      return order;
-    }
-
-    function startDraft() {
-      state.draftStarted = true;
-      state.draftPickIndex = 0;
-      state.draftPicks = {};
-      addActivity("Admin startade draften");
-      saveState();
-      render();
-    }
-
-    function getCurrentDraftOwner() {
-      if (!state.draftStarted) return null;
-      const order = buildDraftOrder();
-      return order[state.draftPickIndex] || null;
-    }
-
-    function draftPlayer(playerId) {
-      const currentOwner = getCurrentDraftOwner();
-      const user = state.currentUser;
-
-      if (!state.draftStarted) {
-        alert("Draften är inte startad.");
-        return;
-      }
-
-      if (currentOwner !== user) {
-        alert("Det är " + currentOwner + "s tur att välja.");
-        return;
-      }
-
-      if (state.draftPicks[playerId]) return;
-
-      state.draftPicks[playerId] = user;
-      state.draftPickIndex += 1;
-      const player = players.find(p => p.id === playerId);
-      addActivity(user + " draftade " + player.name);
-      saveState();
-      render();
-    }
-
-    function simulateNextPick() {
-      const currentOwner = getCurrentDraftOwner();
-      if (!currentOwner || currentOwner === state.currentUser) return;
-
-      const available = players.find(player => !state.draftPicks[player.id]);
-      if (!available) return;
-
-      state.draftPicks[available.id] = currentOwner;
-      state.draftPickIndex += 1;
-      addActivity(currentOwner + " draftade " + available.name);
-      saveState();
-      render();
-    }
-
-    function postChat() {
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-      state.chat.unshift({ user: state.currentUser, text });
-      state.chat = state.chat.slice(0, 20);
-      input.value = "";
-      addActivity(state.currentUser + " skrev i chatten");
-      saveState();
-      render();
-    }
-
-    function toggleTournamentLock() {
-      state.tournamentLocked = !state.tournamentLocked;
-      addActivity(state.tournamentLocked ? "Admin låste förhandstipsen" : "Admin låste upp förhandstipsen");
-      saveState();
-      render();
-    }
-
-    function saveMatchResult(matchId, result) {
-      state.matchResults[matchId] = result;
-      addActivity("Admin lade in resultat: " + result);
-      saveState();
-      render();
-    }
-
-    function scoreDemo() {
-      const newPoints = {};
-      state.members.forEach(member => {
-        const userTips = state.matchTips[member] || {};
-        let tipPoints = 0;
-
-        matches.forEach(match => {
-          if (state.matchResults[match.id] && userTips[match.id] === state.matchResults[match.id]) {
-            tipPoints += 1;
-          }
-        });
-
-        const draftedPlayers = players.filter(player => state.draftPicks[player.id] === member).length;
-        const existing = state.points[member] || { tips: 0, draft: 0 };
-
-        newPoints[member] = {
-          tips: tipPoints + existing.tips,
-          draft: draftedPlayers * 3
-        };
-      });
-
-      state.points = newPoints;
-      addActivity("Admin räknade demo-poäng");
-      saveState();
-      render();
-    }
-
-    function resetDemo() {
-      if (!confirm("Nollställa hela demon?")) return;
-      localStorage.removeItem("vmPoolDemoState");
-      state = structuredClone(defaultState);
-      render();
-    }
-
-    function getLeaderboard() {
-      return state.members.map(member => {
-        const pts = state.points[member] || { tips: 0, draft: 0 };
-        return {
-          name: member,
-          tips: pts.tips || 0,
-          draft: pts.draft || 0,
-          total: (pts.tips || 0) + (pts.draft || 0)
-        };
-      }).sort((a, b) => b.total - a.total);
-    }
-
-    function renderLeaderboard(containerId) {
-      const container = document.getElementById(containerId);
-      const rows = getLeaderboard();
-
-      container.innerHTML = rows.map((row, index) => `
-        <div class="leader-row">
-          <div class="leader-rank">${index + 1}</div>
-          <div>
-            <div class="leader-name">${escapeHtml(row.name)}</div>
-            <div class="leader-meta">Tips ${row.tips} · Draft ${row.draft}</div>
-          </div>
-          <div class="leader-score">${row.total}p</div>
-        </div>
-      `).join("");
-    }
-
-    function renderTournamentTips() {
-      const userTips = state.tournamentTips[state.currentUser] || {
-        winner: "Frankrike",
-        finalist1: "Frankrike",
-        finalist2: "Brasilien",
-        topScorer: "Kylian Mbappé"
-      };
-
-      document.getElementById("tournamentTipsLockNotice").innerHTML = state.tournamentLocked
-        ? `<div class="list-item" style="margin-bottom:12px;">Förhandstipsen är låsta.</div>`
-        : "";
-
-      const lockedClass = state.tournamentLocked ? "locked" : "";
-      document.getElementById("tournamentTipsForm").className = "form-grid " + lockedClass;
-
-      document.getElementById("tournamentTipsForm").innerHTML = `
-        ${selectHtml("tipWinner", "VM-vinnare", teams, userTips.winner)}
-        ${selectHtml("tipFinalist1", "Finalist 1", teams, userTips.finalist1)}
-        ${selectHtml("tipFinalist2", "Finalist 2", teams, userTips.finalist2)}
-        ${selectHtml("tipTopScorer", "Skytteligavinnare", players.map(p => p.name), userTips.topScorer)}
-      `;
-    }
-
-    function selectHtml(id, label, options, selected) {
-      return `
-        <div>
-          <label for="${id}">${label}</label>
-          <select id="${id}">
-            ${options.map(option => `<option ${option === selected ? "selected" : ""}>${escapeHtml(option)}</option>`).join("")}
-          </select>
-        </div>
-      `;
-    }
-
-    function renderMatchTips() {
-      const userTips = state.matchTips[state.currentUser] || {};
-      const container = document.getElementById("matchTipsList");
-
-      container.innerHTML = matches.map(match => {
-        const selected = userTips[match.id];
-        const result = state.matchResults[match.id];
-        return `
-          <div class="match-card">
-            <div class="match-meta">
-              <span>${match.date}</span>
-              <span>${match.kickoff}</span>
-            </div>
-            <div class="match-title">${match.home} – ${match.away}</div>
-            <div class="choice-grid">
-              ${["1", "X", "2"].map(choice => `
-                <button class="choice-button ${selected === choice ? "selected" : ""}" onclick="saveMatchTip('${match.id}', '${choice}')">${choice}</button>
-              `).join("")}
-            </div>
-            <div class="small" style="margin-top:9px;">
-              ${result ? "Resultat inlagt: " + result : "Resultat ej inlagt"}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderDraft() {
-      const order = buildDraftOrder();
-      const currentOwner = getCurrentDraftOwner();
-      const currentUser = state.currentUser;
-
-      document.getElementById("currentDraftOwner").textContent = currentOwner
-        ? currentOwner + "s tur"
-        : state.draftStarted ? "Draften är klar" : "Draften är inte startad";
-
-      document.getElementById("draftOrder").innerHTML = order.map((owner, index) => {
-        const className = index === state.draftPickIndex ? "current" : index < state.draftPickIndex ? "done" : "";
-        return `<span class="draft-pill ${className}">${index + 1}. ${escapeHtml(owner)}</span>`;
-      }).join("");
-
-      const notice = document.getElementById("draftNotice");
-      if (!state.draftStarted) {
-        notice.innerHTML = `<div class="notice"><span>Draften är inte startad. Gå till admin och klicka på Starta draft.</span></div>`;
-      } else if (currentOwner && currentOwner !== currentUser) {
-        notice.innerHTML = `
-          <div class="notice">
-            <span>Det är ${escapeHtml(currentOwner)}s tur. I riktig version väntar man på personens val.</span>
-            <button class="button secondary" onclick="simulateNextPick()">Simulera val</button>
-          </div>
-        `;
-      } else {
-        notice.innerHTML = "";
-      }
-
-      document.getElementById("playersList").innerHTML = players.map(player => {
-        const owner = state.draftPicks[player.id];
-        const isMine = owner === currentUser;
-        const canPick = state.draftStarted && currentOwner === currentUser && !owner;
-
-        let className = "player-card";
-        if (isMine) className += " mine";
-        else if (owner) className += " taken";
-
-        const rightText = owner ? owner : canPick ? "Välj" : "Ledig";
-
-        return `
-          <button class="${className}" onclick="draftPlayer('${player.id}')" ${canPick ? "" : "disabled"}>
-            <div>
-              <div class="player-name">${escapeHtml(player.name)}</div>
-              <div class="player-meta">${escapeHtml(player.nation)} · ${player.pos} · ${escapeHtml(player.tier)}</div>
-            </div>
-            <div class="player-owner">${escapeHtml(rightText)}</div>
-          </button>
-        `;
-      }).join("");
-
-      const myPlayers = players.filter(player => state.draftPicks[player.id] === currentUser);
-      document.getElementById("myDraftTeam").innerHTML = myPlayers.length
-        ? myPlayers.map(player => `<div class="list-item"><strong>${player.pos}</strong> · ${escapeHtml(player.name)}<br><span class="small">${escapeHtml(player.nation)}</span></div>`).join("")
-        : `<div class="list-item small">Du har inte draftat någon spelare än.</div>`;
-
-      document.getElementById("allDraftTeams").innerHTML = state.members.map(member => {
-        const count = players.filter(player => state.draftPicks[player.id] === member).length;
-        return `<div class="list-item"><strong>${escapeHtml(member)}</strong><br><span class="small">${count} spelare</span></div>`;
-      }).join("");
-    }
-
-    function renderAdmin() {
-      const container = document.getElementById("adminResults");
-
-      container.innerHTML = matches.map(match => {
-        const selected = state.matchResults[match.id] || "";
-        return `
-          <div class="match-card">
-            <div class="match-title">${match.home} – ${match.away}</div>
-            <div class="choice-grid">
-              ${["1", "X", "2"].map(choice => `
-                <button class="choice-button ${selected === choice ? "selected" : ""}" onclick="saveMatchResult('${match.id}', '${choice}')">${choice}</button>
-              `).join("")}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderChat() {
-      document.getElementById("chatList").innerHTML = state.chat.map(item => `
-        <div class="list-item">
-          <strong>${escapeHtml(item.user)}</strong><br>
-          ${escapeHtml(item.text)}
-        </div>
-      `).join("");
-    }
-
-    function renderActivity() {
-      document.getElementById("activityList").innerHTML = state.activity.map(item => `
-        <div class="list-item">${escapeHtml(item)}</div>
-      `).join("");
-    }
-
-    function renderMembers() {
-      document.getElementById("membersList").innerHTML = state.members.map(member => `
-        <div class="list-item"><strong>${escapeHtml(member)}</strong></div>
-      `).join("");
-    }
-
-    function renderStats() {
-      const leaderboard = getLeaderboard();
-      const me = leaderboard.find(row => row.name === state.currentUser) || { total: 0 };
-      const order = buildDraftOrder();
-      const currentOwner = getCurrentDraftOwner();
-
-      document.getElementById("myTotalPoints").textContent = me.total;
-      document.getElementById("leagueCodeStat").textContent = state.leagueCode;
-      document.getElementById("leagueCodeInput").value = state.leagueCode;
-      document.getElementById("draftProgressStat").textContent = `${Object.keys(state.draftPicks).length}/${order.length}`;
-      document.getElementById("draftTurnStat").textContent = currentOwner ? `Nu väljer ${currentOwner}` : state.draftStarted ? "Draften är klar" : "Inte startad";
-    }
-
-    function render() {
-      const loggedIn = !!state.currentUser;
-
-      document.getElementById("loginPage").classList.toggle("hidden", loggedIn);
-      document.getElementById("appPage").classList.toggle("hidden", !loggedIn);
-
-      if (!loggedIn) return;
-
-      document.getElementById("loggedInText").textContent = "Inloggad som " + state.currentUser;
-
-      renderStats();
-      renderActivity();
-      renderMembers();
-      renderLeaderboard("overviewLeaderboard");
-      renderTournamentTips();
-      renderMatchTips();
-      renderDraft();
-      renderChat();
-      renderAdmin();
-    }
-
-    function escapeHtml(value) {
-      return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
+    const teams=["Argentina","Brasilien","Frankrike","England","Spanien","Tyskland","Portugal","Nederländerna","Japan","USA","Mexiko","Kanada","Uruguay","Belgien","Kroatien","Marocko","Senegal","Danmark","Schweiz","Serbien","Polen","Sydkorea","Australien","Ghana","Kamerun","Ecuador","Colombia","Chile","Nigeria","Sverige","Norge","Italien"];
+    const groups=[{id:"A",teams:["Argentina","Mexiko","Danmark","Ghana"]},{id:"B",teams:["England","USA","Senegal","Sverige"]},{id:"C",teams:["Frankrike","Japan","Polen","Chile"]},{id:"D",teams:["Brasilien","Kroatien","Australien","Nigeria"]},{id:"E",teams:["Spanien","Marocko","Kanada","Sydkorea"]},{id:"F",teams:["Tyskland","Uruguay","Kamerun","Norge"]},{id:"G",teams:["Portugal","Schweiz","Ecuador","Italien"]},{id:"H",teams:["Nederländerna","Belgien","Serbien","Colombia"]}];
+    const players=[{id:"p1",name:"Kylian Mbappé",nation:"Frankrike",pos:"ANF",tier:"Stjärna"},{id:"p2",name:"Vinícius Júnior",nation:"Brasilien",pos:"ANF",tier:"Stjärna"},{id:"p3",name:"Jude Bellingham",nation:"England",pos:"MIT",tier:"Stjärna"},{id:"p4",name:"Pedri",nation:"Spanien",pos:"MIT",tier:"Nyckelspelare"},{id:"p5",name:"Virgil van Dijk",nation:"Nederländerna",pos:"FÖR",tier:"Nyckelspelare"},{id:"p6",name:"Marquinhos",nation:"Brasilien",pos:"FÖR",tier:"Nyckelspelare"},{id:"p7",name:"Emiliano Martínez",nation:"Argentina",pos:"MV",tier:"Startspelare"},{id:"p8",name:"Diogo Costa",nation:"Portugal",pos:"MV",tier:"Startspelare"},{id:"p9",name:"Bukayo Saka",nation:"England",pos:"ANF",tier:"Nyckelspelare"},{id:"p10",name:"Jamal Musiala",nation:"Tyskland",pos:"MIT",tier:"Stjärna"},{id:"p11",name:"Rodri",nation:"Spanien",pos:"MIT",tier:"Nyckelspelare"},{id:"p12",name:"Cristiano Ronaldo",nation:"Portugal",pos:"ANF",tier:"Joker"},{id:"p13",name:"Lamine Yamal",nation:"Spanien",pos:"ANF",tier:"Joker"},{id:"p14",name:"Harry Kane",nation:"England",pos:"ANF",tier:"Stjärna"}];
+    const matches=[{id:"m1",date:"11 juni",home:"Argentina",away:"Mexiko",kickoff:"21:00"},{id:"m2",date:"12 juni",home:"Frankrike",away:"Japan",kickoff:"18:00"},{id:"m3",date:"12 juni",home:"Brasilien",away:"England",kickoff:"21:00"},{id:"m4",date:"13 juni",home:"Tyskland",away:"Portugal",kickoff:"20:00"},{id:"m5",date:"14 juni",home:"Nederländerna",away:"Belgien",kickoff:"19:00"}];
+    const r16Template=[{id:"r16_1",a:{group:"A",place:1},b:{group:"B",place:2}},{id:"r16_2",a:{group:"C",place:1},b:{group:"D",place:2}},{id:"r16_3",a:{group:"E",place:1},b:{group:"F",place:2}},{id:"r16_4",a:{group:"G",place:1},b:{group:"H",place:2}},{id:"r16_5",a:{group:"B",place:1},b:{group:"A",place:2}},{id:"r16_6",a:{group:"D",place:1},b:{group:"C",place:2}},{id:"r16_7",a:{group:"F",place:1},b:{group:"E",place:2}},{id:"r16_8",a:{group:"H",place:1},b:{group:"G",place:2}}];
+    const defaultState={currentUser:null,leagueCode:"VM2026",members:["Rasmus","Johan","Lisa","Erik"],tournamentLocked:false,tournamentTips:{},groupPredictions:{},bracketPicks:{},matchTips:{},matchResults:{},draftStarted:false,draftPickIndex:0,draftOwners:["Rasmus","Johan","Lisa","Erik"],draftPicks:{},activity:["Johan tippade Brasilien mot England","Lisa säger att Frankrike vinner allt","Erik tror orimligt mycket på Tyskland"],chat:[{user:"Johan",text:"Brasilien kommer vinna enkelt."},{user:"Lisa",text:"England åker ut i kvarten, som vanligt."}],points:{Rasmus:{tips:8,bracket:12,draft:12},Johan:{tips:9,bracket:10,draft:10},Lisa:{tips:6,bracket:14,draft:14},Erik:{tips:5,bracket:8,draft:9}}};
+    let state=loadState();
+    function clone(o){return JSON.parse(JSON.stringify(o))}
+    function loadState(){const s=localStorage.getItem("vmPoolCompleteDemoState");if(!s)return clone(defaultState);try{return {...clone(defaultState),...JSON.parse(s)}}catch{return clone(defaultState)}}
+    function saveState(){localStorage.setItem("vmPoolCompleteDemoState",JSON.stringify(state))}
+    function escapeHtml(v){return String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
+    function escapeForAttribute(v){return String(v).replaceAll("\","\\").replaceAll("'","\'")}
+    function addActivity(t){state.activity.unshift(t);state.activity=state.activity.slice(0,10);saveState()}
+    function getUser(){return state.currentUser}
+    function ensureUserData(user){if(!state.groupPredictions[user]){state.groupPredictions[user]={};groups.forEach(g=>state.groupPredictions[user][g.id]=[...g.teams])}if(!state.bracketPicks[user])state.bracketPicks[user]={};if(!state.tournamentTips[user])state.tournamentTips[user]={};if(!state.matchTips[user])state.matchTips[user]={};if(!state.points[user])state.points[user]={tips:0,bracket:0,draft:0}}
+    function login(){const u=document.getElementById("loginUsername").value.trim();const p=document.getElementById("loginPin").value.trim();if(!u||!p){alert("Skriv både användarnamn och PIN.");return}state.currentUser=u;if(!state.members.includes(u)){state.members.push(u);addActivity(u+" gick med i poolen")}ensureUserData(u);saveState();render()}
+    function logout(){state.currentUser=null;saveState();render()}
+    function switchTab(id){document.querySelectorAll(".tab-button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id))}
+    function joinLeague(){const v=document.getElementById("leagueCodeInput").value.trim().toUpperCase();if(!v)return;state.leagueCode=v;addActivity(getUser()+" gick med i ligan "+v);saveState();render()}
+    function getGroupOrder(gid){const u=getUser();ensureUserData(u);return state.groupPredictions[u][gid]}
+    function moveTeam(gid,index,dir){if(state.tournamentLocked){alert("Turneringen är låst.");return}const order=[...getGroupOrder(gid)];const target=index+dir;if(target<0||target>=order.length)return;[order[index],order[target]]=[order[target],order[index]];state.groupPredictions[getUser()][gid]=order;clearInvalidBracketPicks();saveState();renderTournamentOnly();renderStats()}
+    function randomizeGroups(){if(state.tournamentLocked){alert("Turneringen är låst.");return}const u=getUser();ensureUserData(u);groups.forEach(g=>state.groupPredictions[u][g.id]=[...g.teams].sort(()=>Math.random()-.5));state.bracketPicks[u]={};addActivity(u+" slumpade gruppordningen");saveState();renderTournamentOnly();renderStats()}
+    function resetMyTournament(){if(state.tournamentLocked){alert("Turneringen är låst.");return}const u=getUser();state.groupPredictions[u]={};groups.forEach(g=>state.groupPredictions[u][g.id]=[...g.teams]);state.bracketPicks[u]={};addActivity(u+" återställde sitt slutspelsträd");saveState();renderTournamentOnly();renderStats()}
+    function getSeed(seed){const order=getGroupOrder(seed.group);return{team:order[seed.place-1],label:seed.place+seed.group}}
+    function computeBracket(){const u=getUser();ensureUserData(u);const picks=state.bracketPicks[u]||{};const rounds={r16:[],qf:[],sf:[],final:[]};r16Template.forEach((m,i)=>{rounds.r16.push({id:m.id,label:"Åttondel "+(i+1),a:getSeed(m.a),b:getSeed(m.b),winner:picks[m.id]||null})});for(let i=0;i<4;i++){const a=rounds.r16[i*2],b=rounds.r16[i*2+1],id="qf_"+(i+1);rounds.qf.push({id,label:"Kvartsfinal "+(i+1),a:a.winner?{team:a.winner,label:"Vinnare åttondel "+(i*2+1)}:null,b:b.winner?{team:b.winner,label:"Vinnare åttondel "+(i*2+2)}:null,winner:picks[id]||null})}for(let i=0;i<2;i++){const a=rounds.qf[i*2],b=rounds.qf[i*2+1],id="sf_"+(i+1);rounds.sf.push({id,label:"Semifinal "+(i+1),a:a.winner?{team:a.winner,label:"Vinnare kvart "+(i*2+1)}:null,b:b.winner?{team:b.winner,label:"Vinnare kvart "+(i*2+2)}:null,winner:picks[id]||null})}const fa=rounds.sf[0],fb=rounds.sf[1];rounds.final.push({id:"final",label:"Final",a:fa.winner?{team:fa.winner,label:"Vinnare semi 1"}:null,b:fb.winner?{team:fb.winner,label:"Vinnare semi 2"}:null,winner:picks.final||null});return rounds}
+    function clearInvalidBracketPicks(){const u=getUser();const old={...(state.bracketPicks[u]||{})};state.bracketPicks[u]={};["r16_1","r16_2","r16_3","r16_4","r16_5","r16_6","r16_7","r16_8","qf_1","qf_2","qf_3","qf_4","sf_1","sf_2","final"].forEach(id=>{const winner=old[id];if(!winner)return;const all=computeBracket();const match=[...all.r16,...all.qf,...all.sf,...all.final].find(m=>m.id===id);if(match&&(match.a?.team===winner||match.b?.team===winner))state.bracketPicks[u][id]=winner})}
+    function pickWinner(id,team){if(state.tournamentLocked){alert("Turneringen är låst.");return}if(!team)return;const u=getUser();ensureUserData(u);state.bracketPicks[u][id]=team;const cascade={r16_1:["qf_1","sf_1","final"],r16_2:["qf_1","sf_1","final"],r16_3:["qf_2","sf_1","final"],r16_4:["qf_2","sf_1","final"],r16_5:["qf_3","sf_2","final"],r16_6:["qf_3","sf_2","final"],r16_7:["qf_4","sf_2","final"],r16_8:["qf_4","sf_2","final"],qf_1:["sf_1","final"],qf_2:["sf_1","final"],qf_3:["sf_2","final"],qf_4:["sf_2","final"],sf_1:["final"],sf_2:["final"],final:[]};(cascade[id]||[]).forEach(x=>{if(state.bracketPicks[u][x])delete state.bracketPicks[u][x]});addActivity(u+" valde "+team+" som vinnare i slutspelet");saveState();renderTournamentOnly();renderStats()}
+    function getChampion(){return computeBracket().final[0]?.winner||null}
+    function saveTournamentTips(){if(state.tournamentLocked){alert("Tipsen är låsta.");return}const u=getUser();state.tournamentTips[u]={winner:document.getElementById("tipWinner").value,finalist1:document.getElementById("tipFinalist1").value,finalist2:document.getElementById("tipFinalist2").value,topScorer:document.getElementById("tipTopScorer").value};addActivity(u+" sparade sina förhandstips");saveState();render()}
+    function saveMatchTip(mid,c){const u=getUser();if(!state.matchTips[u])state.matchTips[u]={};state.matchTips[u][mid]=c;addActivity(u+" tippade "+c+" på en match");saveState();render()}
+    function buildDraftOrder(){const owners=state.draftOwners;let order=[];for(let r=0;r<4;r++)order=order.concat(r%2===0?owners:[...owners].reverse());return order}
+    function startDraft(){state.draftStarted=true;state.draftPickIndex=0;state.draftPicks={};addActivity("Admin startade draften");saveState();render()}
+    function getCurrentDraftOwner(){if(!state.draftStarted)return null;return buildDraftOrder()[state.draftPickIndex]||null}
+    function draftPlayer(pid){const owner=getCurrentDraftOwner(),u=getUser();if(!state.draftStarted){alert("Draften är inte startad.");return}if(owner!==u){alert("Det är "+owner+"s tur att välja.");return}if(state.draftPicks[pid])return;state.draftPicks[pid]=u;state.draftPickIndex+=1;const p=players.find(x=>x.id===pid);addActivity(u+" draftade "+p.name);saveState();render()}
+    function simulateNextPick(){const owner=getCurrentDraftOwner();if(!owner||owner===getUser())return;const av=players.find(p=>!state.draftPicks[p.id]);if(!av)return;state.draftPicks[av.id]=owner;state.draftPickIndex+=1;addActivity(owner+" draftade "+av.name);saveState();render()}
+    function postChat(){const input=document.getElementById("chatInput"),text=input.value.trim();if(!text)return;state.chat.unshift({user:getUser(),text});state.chat=state.chat.slice(0,20);input.value="";addActivity(getUser()+" skrev i chatten");saveState();render()}
+    function toggleTournamentLock(){state.tournamentLocked=!state.tournamentLocked;addActivity(state.tournamentLocked?"Admin låste tips och slutspel":"Admin låste upp tips och slutspel");saveState();render()}
+    function saveMatchResult(mid,result){state.matchResults[mid]=result;addActivity("Admin lade in resultat: "+result);saveState();render()}
+    function scoreDemo(){const np={};state.members.forEach(m=>{const mt=state.matchTips[m]||{};let tp=0;matches.forEach(match=>{if(state.matchResults[match.id]&&mt[match.id]===state.matchResults[match.id])tp+=1});const bp=Object.keys(state.bracketPicks[m]||{}).length*2;const dp=players.filter(p=>state.draftPicks[p.id]===m).length*3;np[m]={tips:tp,bracket:bp,draft:dp}});state.points=np;addActivity("Admin räknade demo-poäng");saveState();render()}
+    function resetDemo(){if(!confirm("Nollställa hela demon?"))return;localStorage.removeItem("vmPoolCompleteDemoState");state=clone(defaultState);render()}
+    function getLeaderboard(){return state.members.map(m=>{const p=state.points[m]||{tips:0,bracket:0,draft:0};return{name:m,tips:p.tips||0,bracket:p.bracket||0,draft:p.draft||0,total:(p.tips||0)+(p.bracket||0)+(p.draft||0)}}).sort((a,b)=>b.total-a.total)}
+    function renderLeaderboard(id){document.getElementById(id).innerHTML=getLeaderboard().map((r,i)=>`<div class="leader-row"><div class="leader-rank">${i+1}</div><div><div class="leader-name">${escapeHtml(r.name)}</div><div class="leader-meta">Tips ${r.tips} · Slutspel ${r.bracket} · Draft ${r.draft}</div></div><div class="leader-score">${r.total}p</div></div>`).join("")}
+    function renderGroups(){document.getElementById("groupsGrid").innerHTML=groups.map(g=>{const order=getGroupOrder(g.id);return`<div class="group-card"><div class="group-title"><h3>Grupp ${g.id}</h3><span class="tag blue">Topp 2 vidare</span></div>${order.map((team,i)=>`<div class="team-row"><div class="team-position">${i+1}</div><div class="team-name">${escapeHtml(team)}</div><button class="move-button" onclick="moveTeam('${g.id}',${i},-1)" ${i===0||state.tournamentLocked?"disabled":""}>↑</button><button class="move-button" onclick="moveTeam('${g.id}',${i},1)" ${i===order.length-1||state.tournamentLocked?"disabled":""}>↓</button></div>`).join("")}</div>`}).join("")}
+    function renderQualified(){document.getElementById("qualifiedGrid").innerHTML=groups.map(g=>{const o=getGroupOrder(g.id);return`<div class="qualifier-box"><div class="qualifier-title">Grupp ${g.id}</div><div class="qualifier-team">1. ${escapeHtml(o[0])}</div><div class="qualifier-team">2. ${escapeHtml(o[1])}</div></div>`}).join("")}
+    function renderBracket(){document.getElementById("bracketLockNotice").innerHTML=state.tournamentLocked?`<div class="notice"><span>Tips och slutspelsträd är låsta.</span></div>`:"";const rounds=computeBracket();const cfg=[["r16","Åttondelar"],["qf","Kvartsfinaler"],["sf","Semifinaler"],["final","Final"]];document.getElementById("bracket").innerHTML=cfg.map(([key,title])=>`<div class="round-column"><div class="round-title">${title}</div>${rounds[key].map(m=>koMatchHtml(m)).join("")}</div>`).join("");document.getElementById("championName").textContent=getChampion()||"Inte vald än"}
+    function koMatchHtml(m){return`<div class="ko-match"><div class="ko-label"><span>${escapeHtml(m.label)}</span><span>${m.winner?"Vald vinnare":"Välj vinnare"}</span></div>${koTeamHtml(m.id,m.a,m.winner)}${koTeamHtml(m.id,m.b,m.winner)}</div>`}
+    function koTeamHtml(mid,side,winner){if(!side||!side.team)return`<button class="ko-team empty" disabled><span>Väntar på tidigare vinnare</span></button>`;const sel=winner===side.team;return`<button class="ko-team ${sel?"winner":""}" onclick="pickWinner('${mid}','${escapeForAttribute(side.team)}')" ${state.tournamentLocked?"disabled":""}><span>${escapeHtml(side.team)}</span><span class="seed">${escapeHtml(side.label)}</span></button>`}
+    function renderTournamentOnly(){renderGroups();renderQualified();renderBracket();renderActivity()}
+    function renderTournamentTips(){const u=getUser();const t=state.tournamentTips[u]||{winner:"Frankrike",finalist1:"Frankrike",finalist2:"Brasilien",topScorer:"Kylian Mbappé"};document.getElementById("tournamentTipsLockNotice").innerHTML=state.tournamentLocked?`<div class="notice"><span>Tipsen är låsta.</span></div>`:"";const d=state.tournamentLocked?"disabled":"";document.getElementById("tournamentTipsForm").innerHTML=`${selectHtml("tipWinner","VM-vinnare",teams,t.winner,d)}${selectHtml("tipFinalist1","Finalist 1",teams,t.finalist1,d)}${selectHtml("tipFinalist2","Finalist 2",teams,t.finalist2,d)}${selectHtml("tipTopScorer","Skytteligavinnare",players.map(p=>p.name),t.topScorer,d)}`}
+    function selectHtml(id,label,opts,sel,dis){return`<div><label for="${id}">${label}</label><select id="${id}" ${dis||""}>${opts.map(o=>`<option ${o===sel?"selected":""}>${escapeHtml(o)}</option>`).join("")}</select></div>`}
+    function renderMatchTips(){const ut=state.matchTips[getUser()]||{};document.getElementById("matchTipsList").innerHTML=matches.map(m=>{const s=ut[m.id],r=state.matchResults[m.id];return`<div class="match-card"><div class="match-meta"><span>${m.date}</span><span>${m.kickoff}</span></div><div class="match-title">${m.home} – ${m.away}</div><div class="choice-grid">${["1","X","2"].map(c=>`<button class="choice-button ${s===c?"selected":""}" onclick="saveMatchTip('${m.id}','${c}')">${c}</button>`).join("")}</div><div class="small" style="margin-top:9px;">${r?"Resultat inlagt: "+r:"Resultat ej inlagt"}</div></div>`}).join("")}
+    function renderDraft(){const order=buildDraftOrder(),owner=getCurrentDraftOwner(),u=getUser();document.getElementById("currentDraftOwner").textContent=owner?owner+"s tur":state.draftStarted?"Draften är klar":"Inte startad";document.getElementById("draftOrder").innerHTML=order.map((o,i)=>`<span class="draft-pill ${i===state.draftPickIndex?"current":i<state.draftPickIndex?"done":""}">${i+1}. ${escapeHtml(o)}</span>`).join("");const notice=document.getElementById("draftNotice");if(!state.draftStarted)notice.innerHTML=`<div class="notice"><span>Draften är inte startad. Gå till admin och klicka på Starta draft.</span></div>`;else if(owner&&owner!==u)notice.innerHTML=`<div class="notice"><span>Det är ${escapeHtml(owner)}s tur. I riktig version väntar man på personens val.</span><button class="button secondary" onclick="simulateNextPick()">Simulera val</button></div>`;else notice.innerHTML="";document.getElementById("playersList").innerHTML=players.map(p=>{const own=state.draftPicks[p.id],mine=own===u,can=state.draftStarted&&owner===u&&!own;let cls="player-card";if(mine)cls+=" mine";else if(own)cls+=" taken";return`<button class="${cls}" onclick="draftPlayer('${p.id}')" ${can?"":"disabled"}><div><div class="player-name">${escapeHtml(p.name)}</div><div class="player-meta">${escapeHtml(p.nation)} · ${p.pos} · ${escapeHtml(p.tier)}</div></div><div class="player-owner">${escapeHtml(own|| (can?"Välj":"Ledig"))}</div></button>`}).join("");const mine=players.filter(p=>state.draftPicks[p.id]===u);document.getElementById("myDraftTeam").innerHTML=mine.length?mine.map(p=>`<div class="list-item"><strong>${p.pos}</strong> · ${escapeHtml(p.name)}<br><span class="small">${escapeHtml(p.nation)}</span></div>`).join(""):`<div class="list-item small">Du har inte draftat någon spelare än.</div>`;document.getElementById("allDraftTeams").innerHTML=state.members.map(m=>{const c=players.filter(p=>state.draftPicks[p.id]===m).length;return`<div class="list-item"><strong>${escapeHtml(m)}</strong><br><span class="small">${c} spelare</span></div>`}).join("")}
+    function renderAdmin(){document.getElementById("adminResults").innerHTML=matches.map(m=>{const s=state.matchResults[m.id]||"";return`<div class="match-card"><div class="match-title">${m.home} – ${m.away}</div><div class="choice-grid">${["1","X","2"].map(c=>`<button class="choice-button ${s===c?"selected":""}" onclick="saveMatchResult('${m.id}','${c}')">${c}</button>`).join("")}</div></div>`}).join("")}
+    function renderChat(){document.getElementById("chatList").innerHTML=state.chat.map(i=>`<div class="list-item"><strong>${escapeHtml(i.user)}</strong><br>${escapeHtml(i.text)}</div>`).join("")}
+    function renderActivity(){document.getElementById("activityList").innerHTML=state.activity.map(i=>`<div class="list-item">${escapeHtml(i)}</div>`).join("")}
+    function renderMembers(){document.getElementById("membersList").innerHTML=state.members.map(m=>`<div class="list-item"><strong>${escapeHtml(m)}</strong></div>`).join("")}
+    function renderStats(){const me=getLeaderboard().find(r=>r.name===getUser())||{total:0};document.getElementById("myTotalPoints").textContent=me.total;document.getElementById("leagueCodeStat").textContent=state.leagueCode;document.getElementById("leagueCodeInput").value=state.leagueCode;document.getElementById("championStat").textContent=getChampion()||"–"}
+    function render(){const logged=!!state.currentUser;document.getElementById("loginPage").classList.toggle("hidden",logged);document.getElementById("appPage").classList.toggle("hidden",!logged);if(!logged)return;ensureUserData(getUser());document.getElementById("loggedInText").textContent="Inloggad som "+getUser();renderStats();renderActivity();renderMembers();renderLeaderboard("overviewLeaderboard");renderTournamentOnly();renderTournamentTips();renderMatchTips();renderDraft();renderChat();renderAdmin()}
     render();
   </script>
 </body>
 </html>
+
+
