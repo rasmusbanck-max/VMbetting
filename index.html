@@ -340,7 +340,7 @@
         <div class="grid">
           <div class="card hero-card">
             <div class="hero-title">VM-poolen 2026</div>
-            <p class="hero-subtitle">Tippa gruppspel, välj slutspelsträd, följ tabellen och snacka med kompisarna. Allt sparas gemensamt i Firebase.</p>
+            <p class="hero-subtitle">Tippa gruppspel, välj slutspelsträd, följ tabellen och snacka med kompisarna.</p>
             <div class="quick-grid">
               <div class="quick-card">
                 <span class="small">Din totalpoäng</span>
@@ -481,7 +481,7 @@ const players=[
 const defaultCloudState={
   leagueCode:"VM2026",
   adminUsername:"Rasmus",
-  members:["Rasmus","Johan","Lisa","Erik"],
+  members:["Rasmus"],
   memberPins:{},
   tournamentLocked:false,
   groupPredictions:{},
@@ -490,16 +490,10 @@ const defaultCloudState={
   tournamentTips:{},
   matchTips:{},
   matchResults:{},
-  activity:["Firebase-sparning aktiverad","Grupper väljs en i taget","Matchtips visas grupp för grupp"],
-  chat:[
-    {user:"Johan",text:"Nu sparas det gemensamt."},
-    {user:"Lisa",text:"Sverige topp två, lätt."}
-  ],
+  activity:["VM-poolen är skapad"],
+  chat:[],
   points:{
-    Rasmus:{tips:8,bracket:12},
-    Johan:{tips:9,bracket:10},
-    Lisa:{tips:6,bracket:14},
-    Erik:{tips:5,bracket:8}
+    Rasmus:{tips:0,bracket:0}
   }
 };
 
