@@ -144,156 +144,525 @@
       <section id="chat" class="page"><div class="grid grid-2"><div class="card"><h2>Snack</h2><textarea id="chatInput" placeholder="Skriv något lagom drygt..."></textarea><button class="button" style="margin-top:10px" onclick="postChat()">Skicka</button></div><div class="card"><h2>Kommentarer</h2><div id="chatList" class="list"></div></div></div></section>
 
       <section id="admin" class="page"><div class="grid grid-2"><div class="card"><h2>Admin</h2><div class="list"><button class="button" onclick="toggleTournamentLock()">Lås / lås upp tips och slutspel</button><button class="button secondary" onclick="startDraft()">Starta / nollställ draft</button><button class="button secondary" onclick="scoreDemo()">Räkna demo-poäng</button><button class="button danger" onclick="resetDemo()">Nollställ allt</button></div></div><div class="card"><h2>Lägg in matchresultat</h2><p class="small">Samma matcher som i matchtipsen.</p><div id="adminResults"></div></div></div></section>
-      <div class="footer-note">Demo i en enda HTML-fil. Alla val sparas lokalt i webbläsaren.</div>
+      <div class="footer-note">Demo i en enda HTML-fil. Alla val sparas gemensamt i Firebase Firestore.</div>
     </main>
   </div>
 
-<script>
-(function(){
-  const groups=[
-    {id:"A",teams:["Mexiko","Sydkorea","Sydafrika","Tjeckien"]},
-    {id:"B",teams:["Kanada","Schweiz","Qatar","Bosnien och Hercegovina"]},
-    {id:"C",teams:["Brasilien","Marocko","Skottland","Haiti"]},
-    {id:"D",teams:["USA","Australien","Paraguay","Turkiet"]},
-    {id:"E",teams:["Tyskland","Ecuador","Elfenbenskusten","Curaçao"]},
-    {id:"F",teams:["Nederländerna","Japan","Tunisien","Sverige"]},
-    {id:"G",teams:["Belgien","Iran","Egypten","Nya Zeeland"]},
-    {id:"H",teams:["Spanien","Kap Verde","Saudiarabien","Uruguay"]},
-    {id:"I",teams:["Frankrike","Senegal","Irak","Norge"]},
-    {id:"J",teams:["Argentina","Algeriet","Österrike","Jordanien"]},
-    {id:"K",teams:["Portugal","Colombia","Uzbekistan","DR Kongo"]},
-    {id:"L",teams:["England","Kroatien","Ghana","Panama"]}
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD1NLBNTX4ZfP6qwJp8Upw2CMbg9ULGkfM",
+  authDomain: "betting-vm.firebaseapp.com",
+  projectId: "betting-vm",
+  storageBucket: "betting-vm.firebasestorage.app",
+  messagingSenderId: "105166857808",
+  appId: "1:105166857808:web:cbca7b443d674d6553d355",
+  measurementId: "G-PGKQWKSV1K"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const leagueId = "VM2026";
+const leagueRef = doc(db, "leagues", leagueId);
+
+const groups=[
+  {id:"A",teams:["Mexiko","Sydkorea","Sydafrika","Tjeckien"]},
+  {id:"B",teams:["Kanada","Schweiz","Qatar","Bosnien och Hercegovina"]},
+  {id:"C",teams:["Brasilien","Marocko","Skottland","Haiti"]},
+  {id:"D",teams:["USA","Australien","Paraguay","Turkiet"]},
+  {id:"E",teams:["Tyskland","Ecuador","Elfenbenskusten","Curaçao"]},
+  {id:"F",teams:["Nederländerna","Japan","Tunisien","Sverige"]},
+  {id:"G",teams:["Belgien","Iran","Egypten","Nya Zeeland"]},
+  {id:"H",teams:["Spanien","Kap Verde","Saudiarabien","Uruguay"]},
+  {id:"I",teams:["Frankrike","Senegal","Irak","Norge"]},
+  {id:"J",teams:["Argentina","Algeriet","Österrike","Jordanien"]},
+  {id:"K",teams:["Portugal","Colombia","Uzbekistan","DR Kongo"]},
+  {id:"L",teams:["England","Kroatien","Ghana","Panama"]}
+];
+
+const allTeams=groups.flatMap(g=>g.teams);
+
+const players=[
+  {id:"p1",name:"Kylian Mbappé"},
+  {id:"p2",name:"Vinícius Júnior"},
+  {id:"p3",name:"Jude Bellingham"},
+  {id:"p4",name:"Pedri"},
+  {id:"p5",name:"Harry Kane"},
+  {id:"p6",name:"Cristiano Ronaldo"},
+  {id:"p7",name:"Lionel Messi"},
+  {id:"p8",name:"Lamine Yamal"}
+];
+
+const defaultCloudState={
+  leagueCode:"VM2026",
+  adminUsername:"Rasmus",
+  members:["Rasmus","Johan","Lisa","Erik"],
+  memberPins:{},
+  tournamentLocked:false,
+  groupPredictions:{},
+  thirdPlaceSelections:{},
+  bracketPicks:{},
+  tournamentTips:{},
+  matchTips:{},
+  matchResults:{},
+  activity:["Firebase-sparning aktiverad","Grupper väljs en i taget","Matchtips visas grupp för grupp"],
+  chat:[
+    {user:"Johan",text:"Nu sparas det gemensamt."},
+    {user:"Lisa",text:"Sverige topp två, lätt."}
+  ],
+  points:{
+    Rasmus:{tips:8,bracket:12},
+    Johan:{tips:9,bracket:10},
+    Lisa:{tips:6,bracket:14},
+    Erik:{tips:5,bracket:8}
+  }
+};
+
+const defaultLocalState={
+  currentUser:null,
+  currentGroupIndex:0,
+  currentMatchGroupIndex:0
+};
+
+let state = clone(defaultCloudState);
+let localState = loadLocal();
+let firebaseReady = false;
+let unsubscribe = null;
+
+function clone(x){ return JSON.parse(JSON.stringify(x)); }
+
+function mergeDefaults(base, incoming){
+  return {...clone(base), ...(incoming || {})};
+}
+
+function loadLocal(){
+  const saved=localStorage.getItem("vmPoolFirebaseLocal_v1");
+  if(!saved) return {...defaultLocalState};
+  try{return {...defaultLocalState,...JSON.parse(saved)}}catch{return {...defaultLocalState}}
+}
+
+function saveLocal(){
+  localStorage.setItem("vmPoolFirebaseLocal_v1",JSON.stringify(localState));
+}
+
+async function initCloud(){
+  try{
+    const snap=await getDoc(leagueRef);
+    if(!snap.exists()){
+      await setDoc(leagueRef, defaultCloudState);
+      state=clone(defaultCloudState);
+    }else{
+      state=mergeDefaults(defaultCloudState,snap.data());
+    }
+
+    firebaseReady=true;
+    render();
+
+    unsubscribe=onSnapshot(leagueRef,(snapshot)=>{
+      if(snapshot.exists()){
+        state=mergeDefaults(defaultCloudState,snapshot.data());
+        firebaseReady=true;
+        render();
+      }
+    });
+  }catch(error){
+    console.error(error);
+    alert("Kunde inte ansluta till Firebase. Kontrollera Firestore-reglerna.");
+    firebaseReady=false;
+    render();
+  }
+}
+
+async function saveCloud(){
+  if(!firebaseReady) return;
+  await setDoc(leagueRef,state);
+}
+
+async function hashPin(username,pin){
+  const raw=username.trim().toLowerCase()+":"+pin;
+  const bytes=new TextEncoder().encode(raw);
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+function h(v){return String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
+function a(v){return String(v).replaceAll("\\","\\\\").replaceAll("'","\\'")}
+function user(){return localState.currentUser}
+
+function ensure(u){
+  if(!u) return;
+  if(!state.groupPredictions[u]){
+    state.groupPredictions[u]={};
+    groups.forEach(g=>state.groupPredictions[u][g.id]=[...g.teams]);
+  }
+  if(!state.thirdPlaceSelections[u]) state.thirdPlaceSelections[u]=groups.slice(0,8).map(g=>g.id);
+  if(!state.bracketPicks[u]) state.bracketPicks[u]={};
+  if(!state.tournamentTips[u]) state.tournamentTips[u]={};
+  if(!state.matchTips[u]) state.matchTips[u]={};
+  if(!state.points[u]) state.points[u]={tips:0,bracket:0};
+}
+
+async function act(text){
+  state.activity.unshift(text);
+  state.activity=state.activity.slice(0,10);
+  await saveCloud();
+}
+
+function order(gid){ensure(user());return state.groupPredictions[user()][gid]}
+function currentGroup(){return groups[localState.currentGroupIndex]||groups[0]}
+function currentMatchGroup(){return groups[localState.currentMatchGroupIndex]||groups[0]}
+
+function groupMatches(g){
+  const t=g.teams;
+  return [
+    {id:`${g.id}_1`,home:t[0],away:t[1]},
+    {id:`${g.id}_2`,home:t[2],away:t[3]},
+    {id:`${g.id}_3`,home:t[0],away:t[2]},
+    {id:`${g.id}_4`,home:t[3],away:t[1]},
+    {id:`${g.id}_5`,home:t[3],away:t[0]},
+    {id:`${g.id}_6`,home:t[1],away:t[2]}
   ];
-  const allTeams=groups.flatMap(g=>g.teams);
-  const players=[
-    {id:"p1",name:"Kylian Mbappé",nation:"Frankrike",pos:"ANF",tier:"Stjärna"},
-    {id:"p2",name:"Vinícius Júnior",nation:"Brasilien",pos:"ANF",tier:"Stjärna"},
-    {id:"p3",name:"Jude Bellingham",nation:"England",pos:"MIT",tier:"Stjärna"},
-    {id:"p4",name:"Pedri",nation:"Spanien",pos:"MIT",tier:"Nyckelspelare"},
-    {id:"p5",name:"Virgil van Dijk",nation:"Nederländerna",pos:"FÖR",tier:"Nyckelspelare"},
-    {id:"p6",name:"Jamal Musiala",nation:"Tyskland",pos:"MIT",tier:"Stjärna"},
-    {id:"p7",name:"Harry Kane",nation:"England",pos:"ANF",tier:"Stjärna"},
-    {id:"p8",name:"Cristiano Ronaldo",nation:"Portugal",pos:"ANF",tier:"Joker"},
-    {id:"p9",name:"Lamine Yamal",nation:"Spanien",pos:"ANF",tier:"Joker"},
-    {id:"p10",name:"Federico Valverde",nation:"Uruguay",pos:"MIT",tier:"Nyckelspelare"},
-    {id:"p11",name:"Achraf Hakimi",nation:"Marocko",pos:"FÖR",tier:"Nyckelspelare"},
-    {id:"p12",name:"Lionel Messi",nation:"Argentina",pos:"ANF",tier:"Joker"}
-  ];
+}
 
-  const defaultState={
-    currentUser:null,leagueCode:"VM2026",members:["Rasmus","Johan","Lisa","Erik"],tournamentLocked:false,
-    currentGroupIndex:0,currentMatchGroupIndex:0,
-    groupPredictions:{},thirdPlaceSelections:{},bracketPicks:{},tournamentTips:{},matchTips:{},matchResults:{},
-    draftStarted:false,draftPickIndex:0,draftOwners:["Rasmus","Johan","Lisa","Erik"],draftPicks:{},
-    activity:["Svenska landsnamn inlagda","Grupper väljs en i taget","Matchtips visas grupp för grupp"],
-    chat:[{user:"Johan",text:"Nu börjar det likna något."},{user:"Lisa",text:"Sverige topp två, lätt."}],
-    points:{Rasmus:{tips:8,bracket:12,draft:12},Johan:{tips:9,bracket:10,draft:10},Lisa:{tips:6,bracket:14,draft:14},Erik:{tips:5,bracket:8,draft:9}}
-  };
-  let state=load();
+function allMatches(){return groups.flatMap(groupMatches)}
 
-  function clone(x){return JSON.parse(JSON.stringify(x))}
-  function load(){const s=localStorage.getItem("vmPool2026SwedishGroups_v1");if(!s)return clone(defaultState);try{return {...clone(defaultState),...JSON.parse(s)}}catch{return clone(defaultState)}}
-  function save(){localStorage.setItem("vmPool2026SwedishGroups_v1",JSON.stringify(state))}
-  function h(v){return String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
-  function a(v){return String(v).replaceAll("\\","\\\\").replaceAll("'","\\'")}
-  function user(){return state.currentUser}
-  function ensure(u){
-    if(!state.groupPredictions[u]){state.groupPredictions[u]={};groups.forEach(g=>state.groupPredictions[u][g.id]=[...g.teams])}
-    if(!state.thirdPlaceSelections[u])state.thirdPlaceSelections[u]=groups.slice(0,8).map(g=>g.id);
-    if(!state.bracketPicks[u])state.bracketPicks[u]={};
-    if(!state.tournamentTips[u])state.tournamentTips[u]={};
-    if(!state.matchTips[u])state.matchTips[u]={};
-    if(!state.points[u])state.points[u]={tips:0,bracket:0,draft:0};
-  }
-  function act(t){state.activity.unshift(t);state.activity=state.activity.slice(0,10);save()}
-  function order(gid){ensure(user());return state.groupPredictions[user()][gid]}
-  function currentGroup(){return groups[state.currentGroupIndex]||groups[0]}
-  function currentMatchGroup(){return groups[state.currentMatchGroupIndex]||groups[0]}
-  function groupMatches(g){
-    const t=g.teams;
-    return [
-      {id:`${g.id}_1`,home:t[0],away:t[1]},
-      {id:`${g.id}_2`,home:t[2],away:t[3]},
-      {id:`${g.id}_3`,home:t[0],away:t[2]},
-      {id:`${g.id}_4`,home:t[3],away:t[1]},
-      {id:`${g.id}_5`,home:t[3],away:t[0]},
-      {id:`${g.id}_6`,home:t[1],away:t[2]}
-    ];
-  }
-  function allMatches(){return groups.flatMap(groupMatches)}
-  function thirdTeams(){return groups.map(g=>({group:g.id,team:order(g.id)[2]}))}
-  function qualifiers(){
-    const selected=new Set(state.thirdPlaceSelections[user()]||[]);
-    const list=[];
-    groups.forEach(g=>list.push({team:order(g.id)[0],seed:"1"+g.id,type:"Gruppvinnare"}));
-    groups.forEach(g=>list.push({team:order(g.id)[1],seed:"2"+g.id,type:"Grupptvåa"}));
-    groups.forEach(g=>{if(selected.has(g.id))list.push({team:order(g.id)[2],seed:"3"+g.id,type:"Grupptrea"})});
-    return list.slice(0,32);
-  }
-  function computeBracket(){
-    const picks=state.bracketPicks[user()]||{}, q=qualifiers();
-    const rounds={r32:[],r16:[],qf:[],sf:[],final:[]};
-    for(let i=0;i<16;i++)rounds.r32.push({id:"r32_"+(i+1),label:"32-delsfinal "+(i+1),a:q[i]||null,b:q[31-i]||null,winner:picks["r32_"+(i+1)]||null});
-    for(let i=0;i<8;i++){const A=rounds.r32[i*2],B=rounds.r32[i*2+1],id="r16_"+(i+1);rounds.r16.push({id,label:"Åttondel "+(i+1),a:A.winner?{team:A.winner,seed:"Från match "+(i*2+1)}:null,b:B.winner?{team:B.winner,seed:"Från match "+(i*2+2)}:null,winner:picks[id]||null})}
-    for(let i=0;i<4;i++){const A=rounds.r16[i*2],B=rounds.r16[i*2+1],id="qf_"+(i+1);rounds.qf.push({id,label:"Kvartsfinal "+(i+1),a:A.winner?{team:A.winner,seed:"Från åttondel "+(i*2+1)}:null,b:B.winner?{team:B.winner,seed:"Från åttondel "+(i*2+2)}:null,winner:picks[id]||null})}
-    for(let i=0;i<2;i++){const A=rounds.qf[i*2],B=rounds.qf[i*2+1],id="sf_"+(i+1);rounds.sf.push({id,label:"Semifinal "+(i+1),a:A.winner?{team:A.winner,seed:"Från kvart "+(i*2+1)}:null,b:B.winner?{team:B.winner,seed:"Från kvart "+(i*2+2)}:null,winner:picks[id]||null})}
-    rounds.final.push({id:"final",label:"Final",a:rounds.sf[0].winner?{team:rounds.sf[0].winner,seed:"Från semi 1"}:null,b:rounds.sf[1].winner?{team:rounds.sf[1].winner,seed:"Från semi 2"}:null,winner:picks.final||null});
-    return rounds;
-  }
-  function champion(){return computeBracket().final[0].winner||null}
-  function later(id){const m={};for(let i=1;i<=16;i++)m["r32_"+i]=["r16_"+Math.ceil(i/2),"qf_"+Math.ceil(i/4),"sf_"+Math.ceil(i/8),"final"];for(let i=1;i<=8;i++)m["r16_"+i]=["qf_"+Math.ceil(i/2),"sf_"+Math.ceil(i/4),"final"];for(let i=1;i<=4;i++)m["qf_"+i]=["sf_"+Math.ceil(i/2),"final"];m.sf_1=["final"];m.sf_2=["final"];m.final=[];return m[id]||[]}
-  function draftOrder(){let out=[];for(let r=0;r<4;r++)out=out.concat(r%2===0?state.draftOwners:[...state.draftOwners].reverse());return out}
-  function draftOwner(){return state.draftStarted?draftOrder()[state.draftPickIndex]||null:null}
-  function leaderboard(){return state.members.map(m=>{const p=state.points[m]||{tips:0,bracket:0,draft:0};return{name:m,tips:p.tips||0,bracket:p.bracket||0,draft:p.draft||0,total:(p.tips||0)+(p.bracket||0)+(p.draft||0)}}).sort((a,b)=>b.total-a.total)}
+function thirdTeams(){return groups.map(g=>({group:g.id,team:order(g.id)[2]}))}
 
-  window.login=function(){const u=document.getElementById("loginUsername").value.trim(),pin=document.getElementById("loginPin").value.trim();if(!u||!pin){alert("Skriv både användarnamn och PIN.");return}state.currentUser=u;if(!state.members.includes(u)){state.members.push(u);act(u+" gick med i poolen")}ensure(u);save();render()}
-  window.logout=function(){state.currentUser=null;save();render()}
-  window.switchTab=function(id){document.querySelectorAll(".tab-button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id))}
-  window.joinLeague=function(){const v=document.getElementById("leagueCodeInput").value.trim().toUpperCase();if(!v)return;state.leagueCode=v;act(user()+" gick med i "+v);save();render()}
-  window.setGroup=function(i){state.currentGroupIndex=i;save();renderTournament()}
-  window.prevGroup=function(){state.currentGroupIndex=(state.currentGroupIndex+groups.length-1)%groups.length;save();renderTournament()}
-  window.nextGroup=function(){state.currentGroupIndex=(state.currentGroupIndex+1)%groups.length;save();renderTournament()}
-  window.setMatchGroup=function(i){state.currentMatchGroupIndex=i;save();renderMatchTips()}
-  window.prevMatchGroup=function(){state.currentMatchGroupIndex=(state.currentMatchGroupIndex+groups.length-1)%groups.length;save();renderMatchTips()}
-  window.nextMatchGroup=function(){state.currentMatchGroupIndex=(state.currentMatchGroupIndex+1)%groups.length;save();renderMatchTips()}
-  window.moveTeam=function(gid,i,d){if(state.tournamentLocked){alert("Turneringen är låst");return}const o=[...order(gid)],t=i+d;if(t<0||t>=o.length)return;[o[i],o[t]]=[o[t],o[i]];state.groupPredictions[user()][gid]=o;state.bracketPicks[user()]={};save();renderTournament();renderStats()}
-  window.randomizeCurrentGroup=function(){if(state.tournamentLocked){alert("Turneringen är låst");return}const g=currentGroup();state.groupPredictions[user()][g.id]=[...g.teams].sort(()=>Math.random()-.5);state.bracketPicks[user()]={};act(user()+" slumpade grupp "+g.id);save();renderTournament();renderStats()}
-  window.resetCurrentGroup=function(){if(state.tournamentLocked){alert("Turneringen är låst");return}const g=currentGroup();state.groupPredictions[user()][g.id]=[...g.teams];state.bracketPicks[user()]={};act(user()+" återställde grupp "+g.id);save();renderTournament();renderStats()}
-  window.toggleThird=function(gid){if(state.tournamentLocked){alert("Turneringen är låst");return}let arr=state.thirdPlaceSelections[user()]||[];if(arr.includes(gid))arr=arr.filter(x=>x!==gid);else{if(arr.length>=8){alert("Du kan bara välja åtta grupptreor.");return}arr.push(gid)}state.thirdPlaceSelections[user()]=arr;state.bracketPicks[user()]={};save();renderTournament();renderStats()}
-  window.pickWinner=function(id,team){if(state.tournamentLocked){alert("Turneringen är låst");return}state.bracketPicks[user()][id]=team;later(id).forEach(x=>delete state.bracketPicks[user()][x]);act(user()+" valde "+team+" i slutspelet");save();renderTournament();renderStats()}
-  window.saveTournamentTips=function(){if(state.tournamentLocked){alert("Tipsen är låsta");return}state.tournamentTips[user()]={winner:document.getElementById("tipWinner").value,finalist1:document.getElementById("tipFinalist1").value,finalist2:document.getElementById("tipFinalist2").value,topScorer:document.getElementById("tipTopScorer").value};act(user()+" sparade förhandstips");save();render()}
-  window.saveMatchTip=function(id,c){state.matchTips[user()][id]=c;act(user()+" tippade "+c+" på "+id);save();renderMatchTips();renderActivity()}
-  window.startDraft=function(){state.draftStarted=true;state.draftPickIndex=0;state.draftPicks={};act("Admin startade draften");save();render()}
-  window.draftPlayer=function(pid){const o=draftOwner();if(!state.draftStarted){alert("Draften är inte startad");return}if(o!==user()){alert("Det är "+o+"s tur");return}if(state.draftPicks[pid])return;state.draftPicks[pid]=user();state.draftPickIndex++;act(user()+" draftade "+players.find(p=>p.id===pid).name);save();render()}
-  window.simulateNextPick=function(){const o=draftOwner();if(!o||o===user())return;const p=players.find(x=>!state.draftPicks[x.id]);if(!p)return;state.draftPicks[p.id]=o;state.draftPickIndex++;act(o+" draftade "+p.name);save();render()}
-  window.postChat=function(){const el=document.getElementById("chatInput"),txt=el.value.trim();if(!txt)return;state.chat.unshift({user:user(),text:txt});state.chat=state.chat.slice(0,20);el.value="";act(user()+" skrev i chatten");save();render()}
-  window.toggleTournamentLock=function(){state.tournamentLocked=!state.tournamentLocked;act(state.tournamentLocked?"Admin låste tips":"Admin låste upp tips");save();render()}
-  window.saveMatchResult=function(id,c){state.matchResults[id]=c;act("Admin lade in resultat "+c+" för "+id);save();render()}
-  window.scoreDemo=function(){const pts={};state.members.forEach(m=>{let tips=0;const mt=state.matchTips[m]||{};allMatches().forEach(x=>{if(state.matchResults[x.id]&&mt[x.id]===state.matchResults[x.id])tips++});const bracket=Object.keys(state.bracketPicks[m]||{}).length*2;const draft=players.filter(p=>state.draftPicks[p.id]===m).length*3;pts[m]={tips,bracket,draft}});state.points=pts;act("Admin räknade poäng");save();render()}
-  window.resetDemo=function(){if(!confirm("Nollställa allt?"))return;localStorage.removeItem("vmPool2026SwedishGroups_v1");state=clone(defaultState);render()}
+function qualifiers(){
+  const selected=new Set(state.thirdPlaceSelections[user()]||[]);
+  const list=[];
+  groups.forEach(g=>list.push({team:order(g.id)[0],seed:"1"+g.id,type:"Gruppvinnare"}));
+  groups.forEach(g=>list.push({team:order(g.id)[1],seed:"2"+g.id,type:"Grupptvåa"}));
+  groups.forEach(g=>{if(selected.has(g.id))list.push({team:order(g.id)[2],seed:"3"+g.id,type:"Grupptrea"})});
+  return list.slice(0,32);
+}
 
-  function renderStats(){const me=leaderboard().find(x=>x.name===user())||{total:0};document.getElementById("myTotalPoints").textContent=me.total;document.getElementById("leagueCodeStat").textContent=state.leagueCode;document.getElementById("leagueCodeInput").value=state.leagueCode;document.getElementById("championStat").textContent=champion()||"–"}
-  function renderLeaderboard(){document.getElementById("overviewLeaderboard").innerHTML=leaderboard().map((r,i)=>`<div class="leader-row"><div class="leader-rank">${i+1}</div><div><div class="leader-name">${h(r.name)}</div><div class="leader-meta">Tips ${r.tips} · Slutspel ${r.bracket} · Draft ${r.draft}</div></div><div class="leader-score">${r.total}p</div></div>`).join("")}
-  function renderActivity(){document.getElementById("activityList").innerHTML=state.activity.map(x=>`<div class="list-item">${h(x)}</div>`).join("")}
-  function renderMembers(){document.getElementById("membersList").innerHTML=state.members.map(x=>`<div class="list-item"><strong>${h(x)}</strong></div>`).join("")}
-  function renderGroupTabs(){document.getElementById("groupTabs").innerHTML=groups.map((g,i)=>`<button class="group-tab ${i===state.currentGroupIndex?"active":""}" onclick="setGroup(${i})">${g.id}</button>`).join("")}
-  function renderSingleGroup(){const g=currentGroup(),o=order(g.id);document.getElementById("currentGroupTitle").textContent=`Grupp ${g.id}`;document.getElementById("singleGroupBox").innerHTML=`<div class="list">${o.map((tm,i)=>`<div class="team-row"><div class="team-position">${i+1}</div><div class="team-name">${h(tm)}</div><button class="move-button" onclick="moveTeam('${g.id}',${i},-1)" ${i===0||state.tournamentLocked?"disabled":""}>↑</button><button class="move-button" onclick="moveTeam('${g.id}',${i},1)" ${i===o.length-1||state.tournamentLocked?"disabled":""}>↓</button></div>`).join("")}</div>`}
-  function renderThirds(){const sel=state.thirdPlaceSelections[user()]||[];document.getElementById("thirdPlaceCount").innerHTML=`<span>Valda treor: <strong>${sel.length}/8</strong></span>`;document.getElementById("thirdPlaceGrid").innerHTML=thirdTeams().map(x=>`<button class="third-card ${sel.includes(x.group)?"selected":""}" onclick="toggleThird('${x.group}')"><span><strong>3${x.group}</strong> · ${h(x.team)}</span><span>${sel.includes(x.group)?"Vald":"Välj"}</span></button>`).join("")}
-  function renderQualified(){const q=qualifiers();document.getElementById("qualifiedGrid").innerHTML=q.map(x=>`<div class="qualifier-box"><div class="qualifier-title">${h(x.seed)} · ${h(x.type)}</div><div class="qualifier-team">${h(x.team)}</div></div>`).join("")}
-  function koTeam(id,side,w){if(!side)return`<button class="ko-team empty" disabled>Väntar på lag</button>`;return`<button class="ko-team ${w===side.team?"winner":""}" onclick="pickWinner('${id}','${a(side.team)}')" ${state.tournamentLocked?"disabled":""}><span>${h(side.team)}</span><span class="seed">${h(side.seed)}</span></button>`}
-  function koMatch(m){return`<div class="ko-match"><div class="ko-label"><span>${h(m.label)}</span><span>${m.winner?"Vald vinnare":"Välj vinnare"}</span></div>${koTeam(m.id,m.a,m.winner)}${koTeam(m.id,m.b,m.winner)}</div>`}
-  function renderBracket(){document.getElementById("bracketLockNotice").innerHTML=state.tournamentLocked?`<div class="notice"><span>Tips och slutspel är låsta.</span></div>`:"";const r=computeBracket();document.getElementById("bracket").innerHTML=[["r32","32-delsfinaler"],["r16","Åttondelar"],["qf","Kvartsfinaler"],["sf","Semifinaler"],["final","Final"]].map(([k,t])=>`<div class="round-column"><div class="round-title">${t}</div>${r[k].map(koMatch).join("")}</div>`).join("");document.getElementById("championName").textContent=champion()||"Inte vald än"}
-  function renderTournament(){renderGroupTabs();renderSingleGroup();renderThirds();renderQualified();renderBracket();renderActivity()}
-  function selectHtml(id,label,opts,val,disabled){return`<div><label>${label}</label><select id="${id}" ${disabled||""}>${opts.map(o=>`<option ${o===val?"selected":""}>${h(o)}</option>`).join("")}</select></div>`}
-  function renderTournamentTips(){const t=state.tournamentTips[user()]||{winner:"Frankrike",finalist1:"Frankrike",finalist2:"Brasilien",topScorer:"Kylian Mbappé"};document.getElementById("tournamentTipsLockNotice").innerHTML=state.tournamentLocked?`<div class="notice"><span>Tipsen är låsta.</span></div>`:"";const dis=state.tournamentLocked?"disabled":"";document.getElementById("tournamentTipsForm").innerHTML=selectHtml("tipWinner","VM-vinnare",allTeams,t.winner,dis)+selectHtml("tipFinalist1","Finalist 1",allTeams,t.finalist1,dis)+selectHtml("tipFinalist2","Finalist 2",allTeams,t.finalist2,dis)+selectHtml("tipTopScorer","Skytteligavinnare",players.map(p=>p.name),t.topScorer,dis)}
-  function renderMatchTabs(){document.getElementById("matchGroupTabs").innerHTML=groups.map((g,i)=>`<button class="group-tab ${i===state.currentMatchGroupIndex?"active":""}" onclick="setMatchGroup(${i})">${g.id}</button>`).join("")}
-  function renderMatchTips(){renderMatchTabs();const g=currentMatchGroup(),mt=state.matchTips[user()]||{};document.getElementById("currentMatchGroupTitle").textContent=`Grupp ${g.id}`;document.getElementById("matchGroupTag").textContent=`Grupp ${g.id}`;document.getElementById("matchTipsList").innerHTML=groupMatches(g).map((m,i)=>`<div class="match-card"><div class="match-meta"><span>Grupp ${g.id}</span><span>Match ${i+1}</span></div><div class="match-title">${h(m.home)} – ${h(m.away)}</div><div class="choice-grid">${["1","X","2"].map(c=>`<button class="choice-button ${mt[m.id]===c?"selected":""}" onclick="saveMatchTip('${m.id}','${c}')">${c}</button>`).join("")}</div><div class="small" style="margin-top:9px">${state.matchResults[m.id]?"Resultat: "+state.matchResults[m.id]:"Resultat ej inlagt"}</div></div>`).join("")}
-  function renderDraft(){const ord=draftOrder(),own=draftOwner(),u=user();document.getElementById("currentDraftOwner").textContent=own?own+"s tur":state.draftStarted?"Draften är klar":"Inte startad";document.getElementById("draftOrder").innerHTML=ord.map((o,i)=>`<span class="draft-pill ${i===state.draftPickIndex?"current":i<state.draftPickIndex?"done":""}">${i+1}. ${h(o)}</span>`).join("");document.getElementById("draftNotice").innerHTML=!state.draftStarted?`<div class="notice"><span>Draften är inte startad.</span></div>`:(own&&own!==u?`<div class="notice"><span>Det är ${h(own)}s tur.</span><button class="button secondary" onclick="simulateNextPick()">Simulera val</button></div>`:"");document.getElementById("playersList").innerHTML=players.map(p=>{const o=state.draftPicks[p.id],mine=o===u,can=state.draftStarted&&own===u&&!o;return`<button class="player-card ${mine?"mine":o?"taken":""}" onclick="draftPlayer('${p.id}')" ${can?"":"disabled"}><div><div class="player-name">${h(p.name)}</div><div class="player-meta">${h(p.nation)} · ${p.pos} · ${h(p.tier)}</div></div><div class="player-owner">${h(o?o:can?"Välj":"Ledig")}</div></button>`}).join("");const my=players.filter(p=>state.draftPicks[p.id]===u);document.getElementById("myDraftTeam").innerHTML=my.length?my.map(p=>`<div class="list-item"><strong>${p.pos}</strong> · ${h(p.name)}<br><span class="small">${h(p.nation)}</span></div>`).join(""):`<div class="list-item small">Du har inte draftat någon spelare än.</div>`;document.getElementById("allDraftTeams").innerHTML=state.members.map(m=>`<div class="list-item"><strong>${h(m)}</strong><br><span class="small">${players.filter(p=>state.draftPicks[p.id]===m).length} spelare</span></div>`).join("")}
-  function renderChat(){document.getElementById("chatList").innerHTML=state.chat.map(x=>`<div class="list-item"><strong>${h(x.user)}</strong><br>${h(x.text)}</div>`).join("")}
-  function renderAdmin(){document.getElementById("adminResults").innerHTML=allMatches().map(m=>`<div class="match-card"><div class="match-title">${h(m.home)} – ${h(m.away)}</div><div class="choice-grid">${["1","X","2"].map(c=>`<button class="choice-button ${state.matchResults[m.id]===c?"selected":""}" onclick="saveMatchResult('${m.id}','${c}')">${c}</button>`).join("")}</div></div>`).join("")}
-  function render(){const logged=!!state.currentUser;document.getElementById("loginPage").classList.toggle("hidden",logged);document.getElementById("appPage").classList.toggle("hidden",!logged);if(!logged)return;ensure(user());document.getElementById("loggedInText").textContent="Inloggad som "+user();renderStats();renderActivity();renderMembers();renderLeaderboard();renderTournament();renderTournamentTips();renderMatchTips();renderDraft();renderChat();renderAdmin()}
+function computeBracket(){
+  const picks=state.bracketPicks[user()]||{}, q=qualifiers();
+  const rounds={r32:[],r16:[],qf:[],sf:[],final:[]};
+
+  for(let i=0;i<16;i++){
+    rounds.r32.push({id:"r32_"+(i+1),label:"32-delsfinal "+(i+1),a:q[i]||null,b:q[31-i]||null,winner:picks["r32_"+(i+1)]||null});
+  }
+  for(let i=0;i<8;i++){
+    const A=rounds.r32[i*2],B=rounds.r32[i*2+1],id="r16_"+(i+1);
+    rounds.r16.push({id,label:"Åttondel "+(i+1),a:A.winner?{team:A.winner,seed:"Från match "+(i*2+1)}:null,b:B.winner?{team:B.winner,seed:"Från match "+(i*2+2)}:null,winner:picks[id]||null});
+  }
+  for(let i=0;i<4;i++){
+    const A=rounds.r16[i*2],B=rounds.r16[i*2+1],id="qf_"+(i+1);
+    rounds.qf.push({id,label:"Kvartsfinal "+(i+1),a:A.winner?{team:A.winner,seed:"Från åttondel "+(i*2+1)}:null,b:B.winner?{team:B.winner,seed:"Från åttondel "+(i*2+2)}:null,winner:picks[id]||null});
+  }
+  for(let i=0;i<2;i++){
+    const A=rounds.qf[i*2],B=rounds.qf[i*2+1],id="sf_"+(i+1);
+    rounds.sf.push({id,label:"Semifinal "+(i+1),a:A.winner?{team:A.winner,seed:"Från kvart "+(i*2+1)}:null,b:B.winner?{team:B.winner,seed:"Från kvart "+(i*2+2)}:null,winner:picks[id]||null});
+  }
+  rounds.final.push({id:"final",label:"Final",a:rounds.sf[0].winner?{team:rounds.sf[0].winner,seed:"Från semi 1"}:null,b:rounds.sf[1].winner?{team:rounds.sf[1].winner,seed:"Från semi 2"}:null,winner:picks.final||null});
+  return rounds;
+}
+
+function champion(){return computeBracket().final[0].winner||null}
+
+function later(id){
+  const m={};
+  for(let i=1;i<=16;i++) m["r32_"+i]=["r16_"+Math.ceil(i/2),"qf_"+Math.ceil(i/4),"sf_"+Math.ceil(i/8),"final"];
+  for(let i=1;i<=8;i++) m["r16_"+i]=["qf_"+Math.ceil(i/2),"sf_"+Math.ceil(i/4),"final"];
+  for(let i=1;i<=4;i++) m["qf_"+i]=["sf_"+Math.ceil(i/2),"final"];
+  m.sf_1=["final"];m.sf_2=["final"];m.final=[];
+  return m[id]||[];
+}
+
+function leaderboard(){
+  return state.members.map(m=>{
+    const p=state.points[m]||{tips:0,bracket:0};
+    return {name:m,tips:p.tips||0,bracket:p.bracket||0,total:(p.tips||0)+(p.bracket||0)};
+  }).sort((a,b)=>b.total-a.total);
+}
+
+window.login=async function(){
+  const u=document.getElementById("loginUsername").value.trim();
+  const pin=document.getElementById("loginPin").value.trim();
+
+  if(!u||!pin){alert("Skriv både användarnamn och PIN.");return}
+  if(!/^[0-9]{4,6}$/.test(pin)){alert("PIN ska vara 4–6 siffror.");return}
+
+  const hash=await hashPin(u,pin);
+  const existing=state.memberPins?.[u];
+
+  if(existing && existing!==hash){alert("Fel PIN för användarnamnet.");return}
+
+  if(!state.memberPins) state.memberPins={};
+
+  if(!state.members.includes(u)){
+    state.members.push(u);
+    state.memberPins[u]=hash;
+    ensure(u);
+    await act(u+" gick med i poolen");
+  }else if(!existing){
+    state.memberPins[u]=hash;
+    ensure(u);
+    await saveCloud();
+  }
+
+  localState.currentUser=u;
+  saveLocal();
   render();
-})();
+};
+
+window.logout=function(){localState.currentUser=null;saveLocal();render()};
+
+window.switchTab=function(id){
+  document.querySelectorAll(".tab-button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+};
+
+window.joinLeague=async function(){
+  const v=document.getElementById("leagueCodeInput").value.trim().toUpperCase();
+  if(!v)return;
+  state.leagueCode=v;
+  await act(user()+" gick med i "+v);
+  render();
+};
+
+window.setGroup=function(i){localState.currentGroupIndex=i;saveLocal();renderTournament()};
+window.prevGroup=function(){localState.currentGroupIndex=(localState.currentGroupIndex+groups.length-1)%groups.length;saveLocal();renderTournament()};
+window.nextGroup=function(){localState.currentGroupIndex=(localState.currentGroupIndex+1)%groups.length;saveLocal();renderTournament()};
+window.setMatchGroup=function(i){localState.currentMatchGroupIndex=i;saveLocal();renderMatchTips()};
+window.prevMatchGroup=function(){localState.currentMatchGroupIndex=(localState.currentMatchGroupIndex+groups.length-1)%groups.length;saveLocal();renderMatchTips()};
+window.nextMatchGroup=function(){localState.currentMatchGroupIndex=(localState.currentMatchGroupIndex+1)%groups.length;saveLocal();renderMatchTips()};
+
+window.moveTeam=async function(gid,i,d){
+  if(state.tournamentLocked){alert("Turneringen är låst");return}
+  const o=[...order(gid)],t=i+d;
+  if(t<0||t>=o.length)return;
+  [o[i],o[t]]=[o[t],o[i]];
+  state.groupPredictions[user()][gid]=o;
+  state.bracketPicks[user()]={};
+  await saveCloud();
+  renderTournament();renderStats();
+};
+
+window.randomizeCurrentGroup=async function(){
+  if(state.tournamentLocked){alert("Turneringen är låst");return}
+  const g=currentGroup();
+  state.groupPredictions[user()][g.id]=[...g.teams].sort(()=>Math.random()-.5);
+  state.bracketPicks[user()]={};
+  await act(user()+" slumpade grupp "+g.id);
+  renderTournament();renderStats();
+};
+
+window.resetCurrentGroup=async function(){
+  if(state.tournamentLocked){alert("Turneringen är låst");return}
+  const g=currentGroup();
+  state.groupPredictions[user()][g.id]=[...g.teams];
+  state.bracketPicks[user()]={};
+  await act(user()+" återställde grupp "+g.id);
+  renderTournament();renderStats();
+};
+
+window.toggleThird=async function(gid){
+  if(state.tournamentLocked){alert("Turneringen är låst");return}
+  let arr=state.thirdPlaceSelections[user()]||[];
+  if(arr.includes(gid)) arr=arr.filter(x=>x!==gid);
+  else{
+    if(arr.length>=8){alert("Du kan bara välja åtta grupptreor.");return}
+    arr.push(gid);
+  }
+  state.thirdPlaceSelections[user()]=arr;
+  state.bracketPicks[user()]={};
+  await saveCloud();
+  renderTournament();renderStats();
+};
+
+window.pickWinner=async function(id,team){
+  if(state.tournamentLocked){alert("Turneringen är låst");return}
+  state.bracketPicks[user()][id]=team;
+  later(id).forEach(x=>delete state.bracketPicks[user()][x]);
+  await act(user()+" valde "+team+" i slutspelet");
+  renderTournament();renderStats();
+};
+
+window.saveTournamentTips=async function(){
+  if(state.tournamentLocked){alert("Tipsen är låsta");return}
+  state.tournamentTips[user()]={
+    winner:document.getElementById("tipWinner").value,
+    finalist1:document.getElementById("tipFinalist1").value,
+    finalist2:document.getElementById("tipFinalist2").value,
+    topScorer:document.getElementById("tipTopScorer").value
+  };
+  await act(user()+" sparade förhandstips");
+  render();
+};
+
+window.saveMatchTip=async function(id,c){
+  state.matchTips[user()][id]=c;
+  await act(user()+" tippade "+c+" på "+id);
+  renderMatchTips();renderActivity();
+};
+
+window.postChat=async function(){
+  const el=document.getElementById("chatInput"),txt=el.value.trim();
+  if(!txt)return;
+  state.chat.unshift({user:user(),text:txt});
+  state.chat=state.chat.slice(0,20);
+  el.value="";
+  await act(user()+" skrev i chatten");
+  render();
+};
+
+window.toggleTournamentLock=async function(){
+  state.tournamentLocked=!state.tournamentLocked;
+  await act(state.tournamentLocked?"Admin låste tips":"Admin låste upp tips");
+  render();
+};
+
+window.saveMatchResult=async function(id,c){
+  state.matchResults[id]=c;
+  await act("Admin lade in resultat "+c+" för "+id);
+  render();
+};
+
+window.scoreDemo=async function(){
+  const pts={};
+  state.members.forEach(m=>{
+    let tips=0;
+    const mt=state.matchTips[m]||{};
+    allMatches().forEach(x=>{if(state.matchResults[x.id]&&mt[x.id]===state.matchResults[x.id])tips++});
+    const bracket=Object.keys(state.bracketPicks[m]||{}).length*2;
+    pts[m]={tips,bracket};
+  });
+  state.points=pts;
+  await act("Admin räknade poäng");
+  render();
+};
+
+window.resetDemo=async function(){
+  if(!confirm("Nollställa hela ligan för alla?"))return;
+  state=clone(defaultCloudState);
+  await saveCloud();
+  render();
+};
+
+function renderStats(){
+  const me=leaderboard().find(x=>x.name===user())||{total:0};
+  document.getElementById("myTotalPoints").textContent=me.total;
+  document.getElementById("leagueCodeStat").textContent=state.leagueCode;
+  document.getElementById("leagueCodeInput").value=state.leagueCode;
+  document.getElementById("championStat").textContent=champion()||"–";
+}
+
+function renderLeaderboard(){
+  document.getElementById("overviewLeaderboard").innerHTML=leaderboard().map((r,i)=>`
+    <div class="leader-row"><div class="leader-rank">${i+1}</div><div><div class="leader-name">${h(r.name)}</div><div class="leader-meta">Tips ${r.tips} · Slutspel ${r.bracket}</div></div><div class="leader-score">${r.total}p</div></div>
+  `).join("");
+}
+
+function renderActivity(){document.getElementById("activityList").innerHTML=state.activity.map(x=>`<div class="list-item">${h(x)}</div>`).join("")}
+function renderMembers(){document.getElementById("membersList").innerHTML=state.members.map(x=>`<div class="list-item"><strong>${h(x)}</strong></div>`).join("")}
+
+function renderGroupTabs(){
+  document.getElementById("groupTabs").innerHTML=groups.map((g,i)=>`<button class="group-tab ${i===localState.currentGroupIndex?"active":""}" onclick="setGroup(${i})">${g.id}</button>`).join("");
+}
+
+function renderSingleGroup(){
+  const g=currentGroup(),o=order(g.id);
+  document.getElementById("currentGroupTitle").textContent=`Grupp ${g.id}`;
+  document.getElementById("singleGroupBox").innerHTML=`<div class="list">${o.map((tm,i)=>`
+    <div class="team-row"><div class="team-position">${i+1}</div><div class="team-name">${h(tm)}</div><button class="move-button" onclick="moveTeam('${g.id}',${i},-1)" ${i===0||state.tournamentLocked?"disabled":""}>↑</button><button class="move-button" onclick="moveTeam('${g.id}',${i},1)" ${i===o.length-1||state.tournamentLocked?"disabled":""}>↓</button></div>
+  `).join("")}</div>`;
+}
+
+function renderThirds(){
+  const sel=state.thirdPlaceSelections[user()]||[];
+  document.getElementById("thirdPlaceCount").innerHTML=`<span>Valda treor: <strong>${sel.length}/8</strong></span>`;
+  document.getElementById("thirdPlaceGrid").innerHTML=thirdTeams().map(x=>`<button class="third-card ${sel.includes(x.group)?"selected":""}" onclick="toggleThird('${x.group}')"><span><strong>3${x.group}</strong> · ${h(x.team)}</span><span>${sel.includes(x.group)?"Vald":"Välj"}</span></button>`).join("");
+}
+
+function renderQualified(){
+  const q=qualifiers();
+  document.getElementById("qualifiedGrid").innerHTML=q.map(x=>`<div class="qualifier-box"><div class="qualifier-title">${h(x.seed)} · ${h(x.type)}</div><div class="qualifier-team">${h(x.team)}</div></div>`).join("");
+}
+
+function koTeam(id,side,w){
+  if(!side)return`<button class="ko-team empty" disabled>Väntar på lag</button>`;
+  return`<button class="ko-team ${w===side.team?"winner":""}" onclick="pickWinner('${id}','${a(side.team)}')" ${state.tournamentLocked?"disabled":""}><span>${h(side.team)}</span><span class="seed">${h(side.seed)}</span></button>`;
+}
+
+function koMatch(m){
+  return`<div class="ko-match"><div class="ko-label"><span>${h(m.label)}</span><span>${m.winner?"Vald vinnare":"Välj vinnare"}</span></div>${koTeam(m.id,m.a,m.winner)}${koTeam(m.id,m.b,m.winner)}</div>`;
+}
+
+function renderBracket(){
+  document.getElementById("bracketLockNotice").innerHTML=state.tournamentLocked?`<div class="notice"><span>Tips och slutspel är låsta.</span></div>`:"";
+  const r=computeBracket();
+  document.getElementById("bracket").innerHTML=[
+    ["r32","32-delsfinaler"],["r16","Åttondelar"],["qf","Kvartsfinaler"],["sf","Semifinaler"],["final","Final"]
+  ].map(([k,t])=>`<div class="round-column"><div class="round-title">${t}</div>${r[k].map(koMatch).join("")}</div>`).join("");
+  document.getElementById("championName").textContent=champion()||"Inte vald än";
+}
+
+function renderTournament(){
+  renderGroupTabs();renderSingleGroup();renderThirds();renderQualified();renderBracket();renderActivity();
+}
+
+function selectHtml(id,label,opts,val,disabled){
+  return`<div><label>${label}</label><select id="${id}" ${disabled||""}>${opts.map(o=>`<option ${o===val?"selected":""}>${h(o)}</option>`).join("")}</select></div>`;
+}
+
+function renderTournamentTips(){
+  const t=state.tournamentTips[user()]||{winner:"Frankrike",finalist1:"Frankrike",finalist2:"Brasilien",topScorer:"Kylian Mbappé"};
+  document.getElementById("tournamentTipsLockNotice").innerHTML=state.tournamentLocked?`<div class="notice"><span>Tipsen är låsta.</span></div>`:"";
+  const dis=state.tournamentLocked?"disabled":"";
+  document.getElementById("tournamentTipsForm").innerHTML=
+    selectHtml("tipWinner","VM-vinnare",allTeams,t.winner,dis)+
+    selectHtml("tipFinalist1","Finalist 1",allTeams,t.finalist1,dis)+
+    selectHtml("tipFinalist2","Finalist 2",allTeams,t.finalist2,dis)+
+    selectHtml("tipTopScorer","Skytteligavinnare",players.map(p=>p.name),t.topScorer,dis);
+}
+
+function renderMatchTabs(){
+  document.getElementById("matchGroupTabs").innerHTML=groups.map((g,i)=>`<button class="group-tab ${i===localState.currentMatchGroupIndex?"active":""}" onclick="setMatchGroup(${i})">${g.id}</button>`).join("");
+}
+
+function renderMatchTips(){
+  renderMatchTabs();
+  const g=currentMatchGroup(),mt=state.matchTips[user()]||{};
+  document.getElementById("currentMatchGroupTitle").textContent=`Grupp ${g.id}`;
+  document.getElementById("matchGroupTag").textContent=`Grupp ${g.id}`;
+  document.getElementById("matchTipsList").innerHTML=groupMatches(g).map((m,i)=>`
+    <div class="match-card"><div class="match-meta"><span>Grupp ${g.id}</span><span>Match ${i+1}</span></div><div class="match-title">${h(m.home)} – ${h(m.away)}</div><div class="choice-grid">${["1","X","2"].map(c=>`<button class="choice-button ${mt[m.id]===c?"selected":""}" onclick="saveMatchTip('${m.id}','${c}')">${c}</button>`).join("")}</div><div class="small" style="margin-top:9px">${state.matchResults[m.id]?"Resultat: "+state.matchResults[m.id]:"Resultat ej inlagt"}</div></div>
+  `).join("");
+}
+
+function renderChat(){document.getElementById("chatList").innerHTML=state.chat.map(x=>`<div class="list-item"><strong>${h(x.user)}</strong><br>${h(x.text)}</div>`).join("")}
+
+function renderAdmin(){
+  document.getElementById("adminResults").innerHTML=allMatches().map(m=>`
+    <div class="match-card"><div class="match-title">${h(m.home)} – ${h(m.away)}</div><div class="choice-grid">${["1","X","2"].map(c=>`<button class="choice-button ${state.matchResults[m.id]===c?"selected":""}" onclick="saveMatchResult('${m.id}','${c}')">${c}</button>`).join("")}</div></div>
+  `).join("");
+}
+
+function render(){
+  const logged=!!localState.currentUser;
+  document.getElementById("loginPage").classList.toggle("hidden",logged);
+  document.getElementById("appPage").classList.toggle("hidden",!logged);
+  if(!logged)return;
+
+  ensure(user());
+  document.getElementById("loggedInText").textContent="Inloggad som "+user()+(firebaseReady?" · Firebase ansluten":" · ansluter till Firebase...");
+  renderStats();renderActivity();renderMembers();renderLeaderboard();renderTournament();renderTournamentTips();renderMatchTips();renderChat();renderAdmin();
+}
+
+initCloud();
+render();
 </script>
 </body>
 </html>
