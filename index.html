@@ -318,7 +318,7 @@
   <div id="loginPage" class="login-page">
     <section class="login-card">
       <div class="logo">🏆</div><h1>VM-poolen</h1>
-      <p>HTML-demo med svenska landsnamn, gruppval en grupp i taget, matchtips per grupp, slutspelsträd, draft och leaderboard.</p>
+      <p>HTML-demo med svenska landsnamn, gruppval en grupp i taget, matchtips per grupp, slutspelsträd, leaderboard.</p>
       <div class="field-grid"><div><label>Användarnamn</label><input id="loginUsername" value="Rasmus"></div><div><label>PIN</label><input id="loginPin" value="1234" type="password"></div></div>
       <button class="button full" onclick="login()">Logga in / skapa konto</button>
     </section>
@@ -332,7 +332,6 @@
         <button class="tab-button" data-tab="league" onclick="switchTab('league')">Liga</button>
         <button class="tab-button" data-tab="tournament" onclick="switchTab('tournament')">Turnering</button>
         <button class="tab-button" data-tab="matchtips" onclick="switchTab('matchtips')">Matcher</button>
-        <button class="tab-button" data-tab="draft" onclick="switchTab('draft')">Draft</button>
         <button class="tab-button" data-tab="chat" onclick="switchTab('chat')">Snack</button>
         <button id="adminTabButton" class="tab-button" data-tab="admin" onclick="switchTab('admin')">Admin</button>
       </nav>
@@ -418,11 +417,9 @@
         </div>
       </section>
 
-      <section id="draft" class="page"><div class="grid grid-3"><div class="card span-2"><div class="flex-row wrap space-between"><div><h2>Drafta spelare</h2><p class="small">Varje spelare kan bara ägas av en person.</p></div><span id="currentDraftOwner" class="tag dark">Inte startad</span></div><div class="list-item" style="margin:14px 0"><strong>Draftordning</strong><div id="draftOrder" class="draft-order" style="margin-top:10px"></div></div><div id="draftNotice"></div><div id="playersList"></div></div><div class="card"><h2>Ditt draftlag</h2><div id="myDraftTeam" class="list"></div><div style="height:14px"></div><h3>Alla lag</h3><div id="allDraftTeams" class="list"></div></div></div></section>
-
       <section id="chat" class="page"><div class="grid grid-2"><div class="card"><h2>Snack</h2><textarea id="chatInput" placeholder="Skriv något lagom drygt..."></textarea><button class="button" style="margin-top:10px" onclick="postChat()">Skicka</button></div><div class="card"><h2>Kommentarer</h2><div id="chatList" class="list"></div></div></div></section>
 
-      <section id="admin" class="page"><div class="grid grid-2"><div class="card"><h2>Admin <span class="admin-badge">Rasmus</span></h2><p class="small">Resultat, låsning och poängräkning.</p><div class="list"><button class="button" onclick="toggleTournamentLock()">Lås / lås upp tips och slutspel</button><button class="button secondary" onclick="startDraft()">Starta / nollställ draft</button><button class="button secondary" onclick="scoreDemo()">Räkna demo-poäng</button><button class="button danger" onclick="resetDemo()">Nollställ allt</button></div></div><div class="card"><h2>Lägg in matchresultat</h2><p class="small">Samma matcher som i matchtipsen.</p><div id="adminResults"></div></div></div></section>
+      <section id="admin" class="page"><div class="grid grid-2"><div class="card"><h2>Admin <span class="admin-badge">Rasmus</span></h2><p class="small">Resultat, låsning och poängräkning.</p><div class="list"><button class="button" onclick="toggleTournamentLock()">Lås / lås upp tips och slutspel</button><button class="button secondary" onclick="scoreDemo()">Räkna demo-poäng</button><button class="button danger" onclick="resetDemo()">Nollställ allt</button></div></div><div class="card"><h2>Lägg in matchresultat</h2><p class="small">Samma matcher som i matchtipsen.</p><div id="adminResults"></div></div></div></section>
       <div class="footer-note">Demo i en enda HTML-fil. Alla val sparas gemensamt i Firebase Firestore.</div>
     </main>
   </div>
