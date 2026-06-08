@@ -72,6 +72,246 @@
     .draft-order{display:flex;flex-wrap:wrap;gap:8px}.draft-pill{padding:9px 11px;border-radius:12px;background:white;border:1px solid var(--border);font-size:13px;font-weight:850}.draft-pill.current{background:var(--dark);color:white;border-color:var(--dark)}.draft-pill.done{color:#94a3b8;text-decoration:line-through;background:var(--soft)}
     .player-card{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}.player-card.mine{background:var(--dark);color:white;border-color:var(--dark)}.player-card.taken{background:#f1f5f9;color:#94a3b8;cursor:not-allowed}.player-name{font-weight:900;font-size:16px}.player-meta{color:var(--muted);font-size:13px;margin-top:3px}.player-card.mine .player-meta{color:#cbd5e1}.player-owner{font-weight:900;white-space:nowrap}
     .footer-note{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+  
+  /* VISUAL OVERHAUL */
+  body{
+    background:
+      radial-gradient(circle at top left, rgba(37,99,235,.10), transparent 28%),
+      radial-gradient(circle at top right, rgba(22,163,74,.08), transparent 24%),
+      #eef2f7;
+  }
+  .topbar{
+    background:linear-gradient(135deg,#020617,#111827);
+  }
+  .tabs{
+    position:sticky;
+    top:72px;
+    z-index:30;
+    background:rgba(238,242,247,.88);
+    backdrop-filter:blur(10px);
+    padding:8px;
+    border-radius:20px;
+    border:1px solid rgba(226,232,240,.85);
+  }
+  .tab-button{
+    box-shadow:0 4px 14px rgba(15,23,42,.04);
+  }
+  .tab-button.active{
+    box-shadow:0 10px 22px rgba(2,6,23,.18);
+  }
+  .card{
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .card:hover{
+    transform:translateY(-1px);
+  }
+  .stat-value{
+    font-size:38px;
+  }
+  .hero-card{
+    background:linear-gradient(135deg,#020617,#1e293b);
+    color:white;
+    overflow:hidden;
+    position:relative;
+  }
+  .hero-card:after{
+    content:"";
+    position:absolute;
+    width:220px;
+    height:220px;
+    border-radius:999px;
+    background:rgba(255,255,255,.08);
+    right:-80px;
+    top:-80px;
+  }
+  .hero-card p,.hero-card .small,.hero-card .stat-detail,.hero-card .stat-title{
+    color:#cbd5e1;
+  }
+  .hero-title{
+    font-size:34px;
+    font-weight:950;
+    letter-spacing:-.04em;
+    margin-bottom:6px;
+  }
+  .hero-subtitle{
+    max-width:720px;
+    color:#cbd5e1;
+    margin:0;
+  }
+  .quick-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:12px;
+    margin-top:18px;
+  }
+  @media(min-width:800px){
+    .quick-grid{grid-template-columns:repeat(3,1fr)}
+  }
+  .quick-card{
+    border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.08);
+    border-radius:16px;
+    padding:14px;
+  }
+  .quick-card strong{
+    display:block;
+    font-size:22px;
+    margin-bottom:2px;
+  }
+  .leaderboard-premium{
+    display:grid;
+    gap:10px;
+  }
+  .leader-row{
+    grid-template-columns:44px 1fr auto;
+    background:white;
+    border:1px solid var(--border);
+    box-shadow:0 4px 14px rgba(15,23,42,.05);
+  }
+  .leader-row.top-1{
+    background:linear-gradient(135deg,#fef3c7,#fff);
+    border-color:#fde68a;
+  }
+  .leader-row.top-2{
+    background:linear-gradient(135deg,#f1f5f9,#fff);
+  }
+  .leader-row.top-3{
+    background:linear-gradient(135deg,#ffedd5,#fff);
+    border-color:#fed7aa;
+  }
+  .leader-rank{
+    width:34px;
+    height:34px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    background:#e2e8f0;
+  }
+  .top-1 .leader-rank{background:#f59e0b;color:white}
+  .top-2 .leader-rank{background:#64748b;color:white}
+  .top-3 .leader-rank{background:#c2410c;color:white}
+  .leader-score{
+    min-width:80px;
+    background:#020617;
+    color:white;
+    border-radius:13px;
+    padding:8px 10px;
+    text-align:center;
+  }
+  .leader-bars{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+    margin-top:8px;
+    max-width:360px;
+  }
+  .mini-bar{
+    height:7px;
+    border-radius:999px;
+    background:#e2e8f0;
+    overflow:hidden;
+  }
+  .mini-fill{
+    height:100%;
+    background:#020617;
+    border-radius:999px;
+  }
+  .mini-label{
+    font-size:11px;
+    color:var(--muted);
+    font-weight:750;
+  }
+  .group-tab{
+    min-width:42px;
+    text-align:center;
+  }
+  .team-row,.match-card,.qualifier-box,.third-card,.ko-match,.list-item{
+    box-shadow:0 4px 14px rgba(15,23,42,.035);
+  }
+  .match-card{
+    background:linear-gradient(180deg,#fff,#f8fafc);
+  }
+  .choice-button:hover,.group-tab:hover,.move-button:hover,.ko-team:hover{
+    border-color:#94a3b8;
+  }
+  .choice-button.selected{
+    box-shadow:0 8px 20px rgba(2,6,23,.16);
+  }
+  .admin-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:5px 9px;
+    border-radius:999px;
+    background:#dcfce7;
+    color:#166534;
+    font-size:12px;
+    font-weight:900;
+    margin-left:8px;
+  }
+  .section-header{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+  }
+  .empty-state{
+    border:1px dashed #cbd5e1;
+    border-radius:16px;
+    padding:18px;
+    color:var(--muted);
+    background:#f8fafc;
+    text-align:center;
+  }
+  @media(max-width:700px){
+    main{padding:12px}
+    .topbar{padding:12px}
+    .tabs{
+      top:66px;
+      grid-template-columns:repeat(3,1fr);
+      gap:7px;
+      padding:7px;
+    }
+    .tab-button{
+      padding:10px 6px;
+      font-size:13px;
+      border-radius:13px;
+    }
+    .card{
+      padding:15px;
+      border-radius:16px;
+    }
+    .hero-title{
+      font-size:27px;
+    }
+    .stat-value{
+      font-size:30px;
+    }
+    .leader-row{
+      grid-template-columns:38px 1fr;
+    }
+    .leader-score{
+      grid-column:2;
+      justify-self:start;
+      margin-top:6px;
+    }
+    .group-nav{
+      grid-template-columns:40px 1fr 40px;
+    }
+    .group-nav-title{
+      padding:11px 8px;
+    }
+    .team-row{
+      grid-template-columns:34px 1fr 38px 38px;
+      padding:8px;
+    }
+    .bracket{
+      min-width:1200px;
+    }
+  }
+
   </style>
 </head>
 <body>
@@ -94,16 +334,55 @@
         <button class="tab-button" data-tab="matchtips" onclick="switchTab('matchtips')">Matcher</button>
         <button class="tab-button" data-tab="draft" onclick="switchTab('draft')">Draft</button>
         <button class="tab-button" data-tab="chat" onclick="switchTab('chat')">Snack</button>
-        <button class="tab-button" data-tab="admin" onclick="switchTab('admin')">Admin</button>
+        <button id="adminTabButton" class="tab-button" data-tab="admin" onclick="switchTab('admin')">Admin</button>
       </nav>
 
       <section id="overview" class="page active">
-        <div class="grid grid-3">
-          <div class="card"><div class="stat-title">Din totalpoäng</div><div id="myTotalPoints" class="stat-value">0</div><div class="stat-detail">Tips + slutspel + draft</div></div>
-          <div class="card"><div class="stat-title">Liga</div><div id="leagueCodeStat" class="stat-value">VM2026</div><div class="stat-detail">Kompisarnas pool</div></div>
-          <div class="card"><div class="stat-title">Din mästare</div><div id="championStat" class="stat-value">–</div><div class="stat-detail">Från ditt slutspelsträd</div></div>
-          <div class="card span-2"><h2>Senaste aktivitet</h2><div id="activityList" class="list"></div></div>
-          <div class="card"><h2>Leaderboard</h2><div id="overviewLeaderboard"></div></div>
+        <div class="grid">
+          <div class="card hero-card">
+            <div class="hero-title">VM-poolen 2026</div>
+            <p class="hero-subtitle">Tippa gruppspel, välj slutspelsträd, följ tabellen och snacka med kompisarna. Allt sparas gemensamt i Firebase.</p>
+            <div class="quick-grid">
+              <div class="quick-card">
+                <span class="small">Din totalpoäng</span>
+                <strong id="myTotalPoints">0</strong>
+                <span class="small">Matchtips + slutspel</span>
+              </div>
+              <div class="quick-card">
+                <span class="small">Liga</span>
+                <strong id="leagueCodeStat">VM2026</strong>
+                <span class="small">Kompisarnas pool</span>
+              </div>
+              <div class="quick-card">
+                <span class="small">Din mästare</span>
+                <strong id="championStat">–</strong>
+                <span class="small">Från ditt slutspelsträd</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-3">
+            <div class="card span-2">
+              <div class="section-header">
+                <div>
+                  <h2>Leaderboard</h2>
+                  <p class="small">Poäng från matchtips och slutspelsträd.</p>
+                </div>
+                <span class="tag dark">Live</span>
+              </div>
+              <div id="overviewLeaderboard" class="leaderboard-premium"></div>
+            </div>
+
+            <div class="card">
+              <div class="section-header">
+                <div>
+                  <h2>Senaste aktivitet</h2>
+                  <p class="small">Vad som händer i ligan.</p>
+                </div>
+              </div>
+              <div id="activityList" class="list"></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -143,7 +422,7 @@
 
       <section id="chat" class="page"><div class="grid grid-2"><div class="card"><h2>Snack</h2><textarea id="chatInput" placeholder="Skriv något lagom drygt..."></textarea><button class="button" style="margin-top:10px" onclick="postChat()">Skicka</button></div><div class="card"><h2>Kommentarer</h2><div id="chatList" class="list"></div></div></div></section>
 
-      <section id="admin" class="page"><div class="grid grid-2"><div class="card"><h2>Admin</h2><div class="list"><button class="button" onclick="toggleTournamentLock()">Lås / lås upp tips och slutspel</button><button class="button secondary" onclick="startDraft()">Starta / nollställ draft</button><button class="button secondary" onclick="scoreDemo()">Räkna demo-poäng</button><button class="button danger" onclick="resetDemo()">Nollställ allt</button></div></div><div class="card"><h2>Lägg in matchresultat</h2><p class="small">Samma matcher som i matchtipsen.</p><div id="adminResults"></div></div></div></section>
+      <section id="admin" class="page"><div class="grid grid-2"><div class="card"><h2>Admin <span class="admin-badge">Rasmus</span></h2><p class="small">Resultat, låsning och poängräkning.</p><div class="list"><button class="button" onclick="toggleTournamentLock()">Lås / lås upp tips och slutspel</button><button class="button secondary" onclick="startDraft()">Starta / nollställ draft</button><button class="button secondary" onclick="scoreDemo()">Räkna demo-poäng</button><button class="button danger" onclick="resetDemo()">Nollställ allt</button></div></div><div class="card"><h2>Lägg in matchresultat</h2><p class="small">Samma matcher som i matchtipsen.</p><div id="adminResults"></div></div></div></section>
       <div class="footer-note">Demo i en enda HTML-fil. Alla val sparas gemensamt i Firebase Firestore.</div>
     </main>
   </div>
@@ -519,18 +798,21 @@ window.postChat=async function(){
 };
 
 window.toggleTournamentLock=async function(){
+  if(user() !== state.adminUsername){alert("Endast admin kan göra detta.");return;}
   state.tournamentLocked=!state.tournamentLocked;
   await act(state.tournamentLocked?"Admin låste tips":"Admin låste upp tips");
   render();
 };
 
 window.saveMatchResult=async function(id,c){
+  if(user() !== state.adminUsername){alert("Endast admin kan göra detta.");return;}
   state.matchResults[id]=c;
   await act("Admin lade in resultat "+c+" för "+id);
   render();
 };
 
 window.scoreDemo=async function(){
+  if(user() !== state.adminUsername){alert("Endast admin kan göra detta.");return;}
   const pts={};
   state.members.forEach(m=>{
     let tips=0;
@@ -545,6 +827,7 @@ window.scoreDemo=async function(){
 };
 
 window.resetDemo=async function(){
+  if(user() !== state.adminUsername){alert("Endast admin kan göra detta.");return;}
   if(!confirm("Nollställa hela ligan för alla?"))return;
   state=clone(defaultCloudState);
   await saveCloud();
@@ -560,9 +843,32 @@ function renderStats(){
 }
 
 function renderLeaderboard(){
-  document.getElementById("overviewLeaderboard").innerHTML=leaderboard().map((r,i)=>`
-    <div class="leader-row"><div class="leader-rank">${i+1}</div><div><div class="leader-name">${h(r.name)}</div><div class="leader-meta">Tips ${r.tips} · Slutspel ${r.bracket}</div></div><div class="leader-score">${r.total}p</div></div>
-  `).join("");
+  const rows = leaderboard();
+  const maxTotal = Math.max(1, ...rows.map(r=>r.total));
+  document.getElementById("overviewLeaderboard").innerHTML = rows.map((r,i)=>{
+    const tipsWidth = Math.min(100, Math.round((r.tips / maxTotal) * 100));
+    const bracketWidth = Math.min(100, Math.round((r.bracket / maxTotal) * 100));
+    return `
+      <div class="leader-row top-${i+1}">
+        <div class="leader-rank">${i+1}</div>
+        <div>
+          <div class="leader-name">${h(r.name)}</div>
+          <div class="leader-meta">Tips ${r.tips} · Slutspel ${r.bracket}</div>
+          <div class="leader-bars">
+            <div>
+              <div class="mini-label">Tips</div>
+              <div class="mini-bar"><div class="mini-fill" style="width:${tipsWidth}%"></div></div>
+            </div>
+            <div>
+              <div class="mini-label">Slutspel</div>
+              <div class="mini-bar"><div class="mini-fill" style="width:${bracketWidth}%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="leader-score">${r.total}p</div>
+      </div>
+    `;
+  }).join("");
 }
 
 function renderActivity(){document.getElementById("activityList").innerHTML=state.activity.map(x=>`<div class="list-item">${h(x)}</div>`).join("")}
@@ -657,6 +963,13 @@ function render(){
   if(!logged)return;
 
   ensure(user());
+  const isAdmin = user() === state.adminUsername;
+  const adminBtn = document.getElementById("adminTabButton");
+  if(adminBtn) adminBtn.classList.toggle("hidden", !isAdmin);
+  if(!isAdmin && document.getElementById("admin").classList.contains("active")){
+    switchTab("overview");
+  }
+
   document.getElementById("loggedInText").textContent="Inloggad som "+user()+(firebaseReady?" · Firebase ansluten":" · ansluter till Firebase...");
   renderStats();renderActivity();renderMembers();renderLeaderboard();renderTournament();renderTournamentTips();renderMatchTips();renderChat();renderAdmin();
 }
